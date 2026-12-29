@@ -31,9 +31,9 @@ Enam atribut: **Raga, Cekatan, Nalar, Tutur, Niaga, Siasat**. Pemain mengendalik
 | Jalur | Usaha tingkat 1 -> 2 -> 3 |
 |---|---|
 | Juragan Pangan | Sawah -> Lumbung -> Perkebunan; Warung -> Kedai -> Balai Jamuan |
-| Pengrajin | Besalen -> Bengkel Pamor -> Empu; Tenun -> Batik -> Busana Agung |
-| Cendekia | Peracik Jamu -> Balai Usada; Juru Lontar -> Balai Pustaka |
-| Lelana Malam | Pondok Gelap -> Jaringan Selundup -> Sarang Telik |
+| Pengrajin | Bengkel Pandai Besi -> Bengkel Keris -> Empu; Tenun -> Batik -> Busana Agung |
+| Cendekia | Peracik Jamu -> Balai Pengobatan; Penulis Lontar -> Balai Pustaka |
+| Penyamun | Pondok Gelap -> Jaringan Selundup -> Sarang Mata-mata |
 
 Pernikahan membuka satu usaha tingkat dasar dari jalur pasangan. Anak belajar pada usia 6, magang
 pada 10, dan bisa dimainkan pada 16. Hubungan romantis hanya untuk karakter dewasa.
@@ -52,7 +52,7 @@ pada 10, dan bisa dimainkan pada 16. Hubungan romantis hanya untuk karakter dewa
 | Daun lontar | Lembar tulis | Surat, kitab, bukti hukum |
 | Lada, pala, cengkih | - | Komoditas kapal bernilai tinggi |
 
-- Harga: `dasar x clamp((permintaan / stok)^elastisitas, 0.5, 2.0)`, dihaluskan setiap jam game.
+- Harga: `dasar x clamp((permintaan / stok)^elastisitas, 0.5, 2.0)`.
 - NPC sungguh mengonsumsi barang; stok tidak muncul begitu saja.
 - Pikulan, gerobak sapi, dan perahu punya kapasitas, kecepatan, serta risiko.
 - Aturan otomatis: batas stok, harga jual minimum, prioritas resep, dan rute berulang.
@@ -66,7 +66,7 @@ gabungan biaya, nama baik, dan jasa kota. Tiap derajat membuka slot usaha, rumah
 | Tingkat | Jabatan | Wewenang |
 |---|---|---|
 | 1 | Lurah Kampung, Juru Pasar | perbaikan kampung; biaya lapak |
-| 2 | Jagabaya, Jaksa | patroli; sidang |
+| 2 | Kepala Penjaga, Jaksa | patroli; sidang |
 | 3 | Syahbandar | bea pelabuhan dan izin kapal |
 | 4 | Adipati Bandar | pajak dan undang-undang kota |
 
