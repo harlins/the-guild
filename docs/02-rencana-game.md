@@ -31,7 +31,7 @@ Enam atribut: **Raga, Cekatan, Nalar, Tutur, Niaga, Siasat**. Pemain mengendalik
 | Jalur | Usaha tingkat 1 -> 2 -> 3 |
 |---|---|
 | Juragan Pangan | Sawah -> Lumbung -> Perkebunan; Warung -> Kedai -> Balai Jamuan |
-| Undagi (perajin) | Besalen -> Bengkel Pamor -> Empu; Tenun -> Batik -> Busana Agung |
+| Pengrajin | Besalen -> Bengkel Pamor -> Empu; Tenun -> Batik -> Busana Agung |
 | Cendekia | Peracik Jamu -> Balai Usada; Juru Lontar -> Balai Pustaka |
 | Lelana Malam | Pondok Gelap -> Jaringan Selundup -> Sarang Telik |
 
