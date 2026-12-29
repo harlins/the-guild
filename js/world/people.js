@@ -5,7 +5,7 @@ import { isIndoors } from '../sim/sim.js';
 import { isMoving, position } from '../sim/move.js';
 import { Kit } from './kit.js';
 
-const MAX = 90;
+const MAX = 150;
 export const CLOTH = [0x2f4a86, 0x8a5424, 0xb23a32, 0x3f7a52, 0x7a3f6d, 0xd08a2c];
 const SKIN = [0x9a6540, 0xb07a4e, 0x855434];
 const spread = new Map([...Object.values(PLACES), ...Object.values(LOTS)].map((p) => [p.node, p.spread]));
@@ -31,6 +31,7 @@ export function createPeople(scene) {
     rambut: part(new THREE.SphereGeometry(0.255, 7, 5, 0, 6.3, 0, 1.7).translate(0, 1.82, -0.04)),
     caping: part(new THREE.ConeGeometry(0.55, 0.3, 9).translate(0, 2.05, 0)),
     pikulan: part(load.geometry()),
+    tombak: part(new Kit().at().shape('tube', 0.07, 2.6, 0.07, 0xffffff, 0.42, 1.35, 0.1).shape('cone', 0.16, 0.4, 0.16, 0xffffff, 0.42, 2.8, 0.1).geometry()),
   };
   const ring = new THREE.Mesh(new THREE.RingGeometry(0.65, 0.85, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0.9 }));
   ring.position.y = 0.14;
@@ -42,8 +43,9 @@ export function createPeople(scene) {
 
   function sync(state, extra, dt, time) {
     const list = [{ key: 'pemain', w: state.player, body: state.player.body, cloth: CLOTH[state.player.colour], seed: 3, player: true }];
-    for (const p of state.people) if (!isIndoors(p)) list.push({ key: p.id, w: p, body: p.body, cloth: CLOTH[p.id % 6], seed: p.id, hat: p.job && p.goal === 'kerja' });
+    for (const p of state.people) if (!isIndoors(p)) list.push({ key: p.id, w: p, body: p.body, cloth: CLOTH[p.id % 6], seed: p.id, hat: p.job && p.goal === 'kerja' && p.field !== 'jaga', spear: p.job && p.goal === 'kerja' && p.field === 'jaga' });
     for (const b of state.shops) if (b.porter.trip) list.push({ key: `kuli${b.id}`, w: b.porter, body: 0, cloth: CLOTH[1], seed: b.id + 90, hat: true, load: true });
+    for (const b of state.shops) if (b.porter.trip) for (let i = 0; i < b.guards; i++) list.push({ key: `kawal${b.id}.${i}`, w: b.porter, body: 0, cloth: CLOTH[2], seed: b.id * 5 + i + 200, spear: true });
 
     const live = new Set();
     list.slice(0, MAX).forEach((e, i) => {
@@ -73,6 +75,7 @@ export function createPeople(scene) {
       set(parts.rambut, 0x1d1815, !e.hat);
       set(parts.caping, 0xd2b56c, Boolean(e.hat));
       set(parts.pikulan, 0xb08a4a, Boolean(e.load));
+      set(parts.tombak, 0x8a6a44, Boolean(e.spear));
       if (e.player) ring.position.set(s.x, 0.14, s.z);
     });
     for (const key of seen.keys()) if (!live.has(key)) seen.delete(key);

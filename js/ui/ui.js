@@ -1,5 +1,5 @@
 // Panel DOM. Struktur digambar ulang saat berubah; angka hidup diperbarui lewat `live`.
-import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, PORTS, SLOTS, TIERS, tierName } from '../data/careers.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, MAX_GUARDS, PORTS, SHADOW, SLOTS, TIERS, tierName } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, RECIPES } from '../data/goods.js';
 import { LOTS, PLACES } from '../sim/map.js';
 import { fee, price } from '../sim/market.js';
@@ -59,6 +59,7 @@ export function createUI(app) {
         h('small', {}, `${S.shopName(employer)} · upah ${wage}/ronde · ${def.about}`),
         h('div', { class: 'ladder' }, TIERS.map((_, i) => h('div', { class: i + 1 === top ? 'now-tier' : '' }, meter(() => levels[i] / 100, `${tierName(field, i + 1)} ${def.name}`), h('small', {}, tierName(field, i + 1))))));
     })));
+    nodes.push(h('section', {}, h('h3', {}, 'Jalur gelap'), h('p', {}, player.shadow.rank ? `${S.shadowRank(state).name} Gerombolan Rawa Kelam.` : 'Kabarnya ada gerombolan di Rawa Kelam yang mencari orang baru.'), h('div', { class: 'actions' }, h('button', { onclick: () => app.select('rawa') }, 'Lihat Rawa Kelam'))));
     return nodes;
   }
 
@@ -174,6 +175,47 @@ export function createUI(app) {
   }
   let hoarding = false;
 
+  // ---------- Pengawal dan Penyamun ----------
+  function guardSection(b) {
+    const { state } = app, danger = () => { const p = S.dangerOf(state, b); return p ? `Peluang dirampok hari ini sekitar ${percent(1 - (1 - p) ** 7)}.` : 'Untuk saat ini aman dari perampokan.'; };
+    return h('section', {}, h('h3', {}, 'Pengawal'),
+      segmented('Jumlah pengawal', Object.fromEntries(Array.from({ length: MAX_GUARDS + 1 }, (_, i) => [i, String(i)])), String(b.guards), (n) => act('setGuards', { id: b.id, count: Number(n) })),
+      h('p', {}, live(danger), ` Biaya ${num(b.guards * S.guardFee(state))} kepeng per ronde.`),
+      h('p', { class: 'muted' }, `Pengawal menjaga kuli, peti, dan gudang. Tiap orang ${S.guardFee(state)} kepeng per ronde. Biasanya hanya sepadan untuk barang mahal.`));
+  }
+  function trustSection(b) {
+    const { state } = app;
+    return h('section', {}, h('h3', {}, 'Kepercayaan klien'), meter(() => b.trust / 100, 'Kepercayaan klien'),
+      h('p', {}, live(() => `${Math.round(b.trust)} dari 100. Kekuatan gerombolan: ${Math.round(state.gang)} dari 100.`)),
+      h('p', { class: 'muted' }, 'Tugas yang berhasil menaikkan bayaran, kegagalan menurunkannya. Penyergapan melemahkan gerombolan di seluruh kota.'));
+  }
+  function shadowPanel() {
+    const { state } = app, { shadow } = state.player, task = S.shadowRank(state);
+    const nodes = [heading(PLACES.rawa.name, task ? `${task.name} Gerombolan Rawa Kelam` : 'Tempat yang dihindari warga')];
+    if (!task) {
+      nodes.push(h('p', {}, 'Gerombolan mencari orang baru. Pekerjaannya malam hari, jadi Anda tetap bisa bekerja pada siang hari. Tidak ada upah tetap, hanya bagian hasil.'),
+        h('p', { class: 'muted' }, 'Kalau tertangkap: denda, nama baik turun, dan Anda bisa dipecat.'),
+        h('button', { class: 'primary', onclick: () => act('joinGang') }, 'Bergabung sebagai Pengintai'));
+    } else {
+      const top = shadow.rank === SHADOW.length;
+      nodes.push(h('section', {},
+        !top && [h('p', {}, 'Kepercayaan: ', live(() => `${Math.floor(shadow.trust)}%`), ` menuju ${SHADOW[shadow.rank].name}`), meter(() => shadow.trust / 100, 'Kepercayaan gerombolan')],
+        h('p', {}, 'Buron: ', live(() => `${Math.round(shadow.wanted)}%`)), meter(() => shadow.wanted / 100, 'Buron')),
+      h('section', {}, h('h3', {}, 'Malam ini'),
+        segmented('Malam ini', { tugas: 'Bertugas', sembunyi: 'Sembunyi', libur: 'Libur' }, shadow.night ?? 'libur', (n) => act('setNight', { night: n === 'libur' ? null : n })),
+        h('p', {}, shadow.night === 'tugas' ? [`${task.job}. Peluang berhasil `, live(() => percent(S.nightChance(state))), `, hasil ${top ? 'mengikuti kekuatan gerombolan' : `${task.pay[0]}-${task.pay[1]} kepeng`}, denda ${task.fine}.`]
+          : shadow.night ? 'Bersembunyi di rawa menurunkan buron banyak.' : 'Anda tidur di rumah. Buron turun perlahan.'),
+        h('p', { class: 'muted' }, 'Anda berangkat sendiri pukul 17.00 dan hasilnya diputuskan pukul 20.30. Pilihan ini diulang setiap malam.'),
+        shadow.last && h('p', { class: shadow.last.good ? 'up' : 'down' }, shadow.last.text)),
+      h('div', { class: 'actions' },
+        shadow.wanted >= 10 && h('button', { onclick: () => act('bribe') }, `Suap penjaga · ${num(S.bribeCost(state))}`),
+        h('button', { onclick: () => act('leaveGang') }, 'Keluar')),
+      h('section', {}, h('h3', {}, 'Jenjang'), h('ul', { class: 'rows' }, SHADOW.map((t, i) => h('li', {}, h('span', {}, `${i + 1}. ${t.name}`, h('small', {}, t.job)), h('span', { class: 'muted' }, i + 1 < shadow.rank ? 'Terlewati' : i + 1 === shadow.rank ? 'Sekarang' : ''))))),
+      h('p', { class: 'muted' }, top ? 'Usaha Anda tidak lagi diganggu gerombolan.' : 'Usaha anggota lebih jarang dirampok. Usaha Kepala Gerombolan tidak diganggu sama sekali.'));
+    }
+    return [...nodes, h('div', { class: 'actions' }, goTo(PLACES.rawa.node))];
+  }
+
   function shopPanel(b) {
     const { state } = app, next = b.level < SLOTS.length;
     const where = () => { const { trip } = b.porter; return !trip ? 'Kuli menunggu di tempat.' : trip.back ? 'Kuli sedang pulang.' : trip.kind === 'pasar' ? 'Kuli menuju pasar.' : 'Kuli mengambil bahan dari usaha Anda yang lain.'; };
@@ -182,6 +224,7 @@ export function createUI(app) {
       state.money < 60 && h('p', { class: 'down' }, 'Kas hampir habis, jadi bahan tidak terbeli. Bekerja pada orang lain lewat Karier akan menambah modal.'),
       offer(b),
       b.field === 'dagang' && voyageSection(b),
+      b.field === 'jaga' && trustSection(b),
       b.field === 'kuliner' && h('section', {}, h('h3', {}, 'Harga jual'),
         segmented('Harga jual', { murah: 'Murah', wajar: 'Wajar', mahal: 'Mahal' }, b.price, (level) => act('setPrice', { id: b.id, level })),
         h('p', {}, live(() => `Hari ini ${b.served} tamu dilayani${b.missed ? `, ${b.missed} pulang karena menu habis` : ''}.`))),
@@ -190,8 +233,9 @@ export function createUI(app) {
         h('p', { class: 'muted' }, live(() => `Terisi ${num(S.stored(b))}/${S.capOf(b)}. Kuli membeli bahan yang kurang dan menjual kelebihan. Centang Tahan supaya tidak dijual.`)),
         h('table', {}, h('thead', {}, h('tr', {}, ['Barang', 'Stok', 'Harga', 'Tahan'].map((t) => h('th', {}, t)))),
           h('tbody', {}, [...new Set([...S.goodsOf(b.field), ...b.hoard])].map((g) => h('tr', {}, h('th', { scope: 'row' }, GOODS[g].name), h('td', {}, live(() => num(b.stock[g] ?? 0))),
-            h('td', {}, GOODS[g].meal ? 'di warung' : GOODS[g].export ? 'lewat kapal' : live(() => price1(price(state, g)))),
-            h('td', {}, !GOODS[g].meal && !GOODS[g].export && h('input', { type: 'checkbox', checked: b.hold.includes(g), 'aria-label': `Tahan ${GOODS[g].name}`, onchange: () => S.command(state, 'toggleHold', { id: b.id, good: g }) }))))))),
+            h('td', {}, GOODS[g].meal ? 'di warung' : GOODS[g].export ? 'lewat kapal' : GOODS[g].inner ? 'dipakai sendiri' : live(() => price1(price(state, g)))),
+            h('td', {}, MARKET_GOODS.includes(g) && h('input', { type: 'checkbox', checked: b.hold.includes(g), 'aria-label': `Tahan ${GOODS[g].name}`, onchange: () => S.command(state, 'toggleHold', { id: b.id, good: g }) }))))))),
+      guardSection(b),
       b.field === 'dagang' && h('section', {}, hoardSection(b)),
       next && h('section', {}, h('h3', {}, `Tingkatkan menjadi ${FIELDS[b.field].shops[1]}`), h('p', {}, 'Tempat kerja bertambah, gudang dua kali lebih besar, dan kerja sedikit lebih cepat.'),
         h('button', { class: 'primary', onclick: () => act('upgrade', { id: b.id }) }, `Tingkatkan · ${num(S.shopCost(state, b.field, 2))} kepeng`))];
@@ -200,6 +244,7 @@ export function createUI(app) {
   function placePanel(id) {
     const { state } = app, place = PLACES[id];
     const go = h('div', { class: 'actions' }, goTo(place.node));
+    if (id === 'rawa') return shadowPanel();
     if (id === 'pasar') {
       return [heading(place.name, 'Harga berubah mengikuti stok'), go,
         h('p', {}, 'Berada di pasar perlahan menaikkan nama baik. Tutur yang tinggi mempercepatnya.'),
@@ -224,8 +269,8 @@ export function createUI(app) {
   function renderPanel() {
     const { state, selected } = app;
     const shop = state.shops.find((q) => q.lot === selected), { player } = state;
-    const key = JSON.stringify([selected, state.round, player.job, player.focus, state.difficulty, Object.values(player.know).map(S.reached), hiring,
-      shop && [shop.level, shop.price, shop.swapped, shop.route, shop.hoard, shop.ships.length, state.orders.find((o) => o.shop === shop.id)?.taken, state.money < 60, state.people.filter((p) => p.job?.shop === shop.id).map((p) => [p.id, p.job.tier, p.exp >= 100])]]);
+    const key = JSON.stringify([selected, state.round, player.job, player.focus, state.difficulty, player.shadow.rank, player.shadow.night, player.shadow.last?.text, selected === 'rawa' && Math.round(player.shadow.wanted), Object.values(player.know).map(S.reached), hiring,
+      shop && [shop.level, shop.price, shop.swapped, shop.route, shop.hoard, shop.guards, shop.ships.length, state.orders.find((o) => o.shop === shop.id)?.taken, state.money < 60, state.people.filter((p) => p.job?.shop === shop.id).map((p) => [p.id, p.job.tier, p.exp >= 100])]]);
     if (key === signature) return;
     const same = signature && JSON.parse(signature)[0] === selected, scroll = panel.scrollTop;
     signature = key;
@@ -248,6 +293,7 @@ export function createUI(app) {
   const activity = (s) => {
     if (isMoving(s.player)) return 'Berjalan';
     if (S.playerWorking(s)) return tierName(S.shopById(s, s.player.job.shop).field, s.player.job.tier);
+    if (s.player.shadow.rank && s.player.shadow.night && s.minute >= S.WORK_END) return s.minute < S.NIGHT_WORK ? 'Menunggu gelap' : 'Menghindari penjaga';
     if (s.player.node === PLACES.dermaga.node) return 'Memikul muatan';
     return s.player.node === PLACES.pasar.node ? 'Bergaul' : 'Senggang';
   };
@@ -305,10 +351,11 @@ export function createUI(app) {
     show(h('h2', {}, r.over ? 'Usaha Anda bangkrut' : five ? 'Lima ronde pertama' : `Ronde ${r.round} selesai`),
       r.over ? h('p', {}, `Utang melewati ${num(-S.difficultyOf(app.state).debt)} kepeng dan para penagih menyita semua usaha.`)
         : five ? h('p', {}, `Lebih dari dua tahun telah berlalu. Kekayaan Wangsa ${app.state.player.wangsa} kini ${num(r.worth)} kepeng.`) : null,
-      h('table', { class: 'ledger' }, h('tbody', {}, row('Upah Anda', l.gaji), row('Memikul muatan', l.sampingan), row('Penjualan warung', l.warung), row('Penjualan di pasar', l.pasar), row('Kontrak dan pelayaran', l.dagang), row('Pesanan borongan', l.pesanan), row('Barang cacat', l.loak), row('Lain-lain', l.lain), row('Belanja bahan', -l.bahan), row('Upah pekerja', -l.upah), row('Pesangon', -l.pesangon), row('Pajak', -l.pajak), row('Biaya hidup', -l.hidup)),
+      h('table', { class: 'ledger' }, h('tbody', {}, row('Upah Anda', l.gaji), row('Memikul muatan', l.sampingan), row('Penjualan warung', l.warung), row('Penjualan di pasar', l.pasar), row('Kontrak dan pelayaran', l.dagang), row('Pesanan borongan', l.pesanan), row('Kerja gelap', l.gelap), row('Barang cacat', l.loak), row('Lain-lain', l.lain), row('Belanja bahan', -l.bahan), row('Upah pekerja', -l.upah), row('Pesangon', -l.pesangon), row('Pengawal', -l.kawal), row('Pajak', -l.pajak), row('Biaya hidup', -l.hidup)),
         h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, r.profit < 0 ? 'Rugi' : 'Laba'), h('td', { class: r.profit < 0 ? 'down' : 'up' }, signed(r.profit))))),
       l.bangunan > 0 && h('p', { class: 'muted' }, `Di luar itu, ${num(l.bangunan)} kepeng dipakai untuk bangunan.`),
       r.good + r.bad > 0 && h('p', {}, `Hasil kerja: ${r.good} barang baik, ${r.bad} cacat.`),
+      r.night && h('p', { class: r.night.good ? 'up' : 'down' }, `Semalam: ${r.night.text}`),
       r.notes.map((n) => h('p', { class: 'down' }, n)),
       r.served + r.missed > 0 && h('p', {}, `${r.served} tamu dilayani${r.missed ? `, ${r.missed} pulang karena menu habis` : ''}.`),
       spoiled && h('p', {}, `Basi semalam: ${spoiled}.`),

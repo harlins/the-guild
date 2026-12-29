@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Robbery: shipments, crates and warehouses can be raided. Hire up to four guards per shop.
+- Guard field (Pengawal) with its own shop, client trust, and raids that weaken the outlaws city-wide.
+- Outlaw path (Penyamun): six ranks of night work beside a day job, with trust, a wanted level, hiding,
+  bribes and fines. Joined at the new place Rawa Kelam.
 - Trade field (Saudagar): buy cheaply from ships, sort spices, win contracts and send crates to three
   ports with seasonal winds, delays and storms. Warehouses can hoard up to four goods.
 - Bulk orders for your own shops, paid in one sum when finished on time.

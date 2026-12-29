@@ -37,6 +37,7 @@ for (const s of [-1, 1]) {
 
 line([[-60, -28], [-68, -30], [-75, -31]], 2.6);
 line([[60, 4], [68, 5], [75, 6]], 2.6);
+line([[-60, 32], [-68, 36], [-75, 40]], 1.8);
 line([[0, 62], [4, 69], [11, 75]], 2.6);
 for (const s of [-1, 1]) line([[0, -40], [6 * s, -41], [12 * s, -41]], 2.4);
 
@@ -47,6 +48,7 @@ export const PLACES = {
   balai: { name: 'Balai Kota', x: -20, z: -12, node: id(-20, -12), spread: 5 },
   tambang: { name: 'Tambang Besi', x: -79, z: -31, node: id(-75, -31), spread: 3.5 },
   hutan: { name: 'Hutan Jati', x: 80, z: 6, node: id(75, 6), spread: 5 },
+  rawa: { name: 'Rawa Kelam', x: -80, z: 43, node: id(-75, 40), spread: 3.5 },
   lereng: { name: 'Lereng Gunung', x: 13, z: 79, node: id(11, 75), spread: 5 },
 };
 // Setiap bidang punya satu usaha milik warga dan satu lahan yang bisa dibeli pemain.
@@ -56,11 +58,13 @@ export const LOTS = {
   jamuKencana: { field: 'jamu', owner: 'Nyi Kencana', name: 'Rumah Jamu Nyi Kencana', x: 31, z: -20, node: id(30, -28), spread: 2 },
   bengkelRangga: { field: 'besi', owner: 'Ki Rangga', name: 'Bengkel Ki Rangga', x: -31, z: -20, node: id(-30, -28), spread: 2 },
   gudangRatna: { field: 'dagang', owner: 'Nyi Ratna', name: 'Gudang Nyi Ratna', x: -12, z: -45.4, node: id(-12, -41), spread: 2 },
+  jagaSura: { field: 'jaga', owner: 'Ki Sura', name: 'Rumah Jaga Ki Sura', x: -33.5, z: -4, node: id(-30, 4), spread: 2, face: 0 },
   lahanTani: { field: 'tani', name: 'Lahan timur', x: 46, z: 51, node: id(46, 50), spread: 6 },
   lahanKuliner: { field: 'kuliner', name: 'Kavling jalan besar', x: 10, z: 11.5, node: id(10, 4), spread: 2 },
   lahanJamu: { field: 'jamu', name: 'Kavling barat', x: -30, z: 11.5, node: id(-30, 4), spread: 2 },
   lahanBesi: { field: 'besi', name: 'Kavling timur', x: 30, z: 11.5, node: id(30, 4), spread: 2 },
   lahanDagang: { field: 'dagang', name: 'Kavling dermaga', x: 12, z: -45.4, node: id(12, -41), spread: 2 },
+  lahanJaga: { field: 'jaga', name: 'Kavling pasar', x: 33.5, z: -4, node: id(30, 4), spread: 2, face: 0 },
 };
 
 export const HOUSES = [];

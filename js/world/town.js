@@ -81,6 +81,7 @@ export function createTown(scene) {
   M.mine(put(PLACES.tambang, Math.PI / 2));
   M.forest(put(PLACES.hutan));
   M.herbSlope(put(PLACES.lereng, Math.PI));
+  M.swamp(put(PLACES.rawa, Math.PI / 2));
   M.gate(put({ x: 0, z: 62 }));
 
   // Dermaga
@@ -129,7 +130,7 @@ export function createTown(scene) {
     const [x, z] = warp(lot.x, lot.z);
     const group = new THREE.Group();
     group.position.set(x, 0, z);
-    group.rotation.y = lot.node.endsWith(',4') ? Math.PI : lot.node.endsWith(',-28') ? Math.PI : 0;
+    group.rotation.y = lot.face ?? (lot.node.endsWith(',4') ? Math.PI : lot.node.endsWith(',-28') ? Math.PI : 0);
     scene.add(group);
     const big = lot.field === 'tani';
     const hit = new THREE.Mesh(new THREE.BoxGeometry(big ? 25 : 8, big ? 3 : 6, big ? 18 : 7), new THREE.MeshBasicMaterial({ visible: false }));
@@ -151,6 +152,7 @@ export function createTown(scene) {
       else if (b.field === 'jamu') M.herbHouse(kit, b.level);
       else if (b.field === 'besi') M.forge(kit, b.level);
       else if (b.field === 'dagang') M.warehouse(kit, b.level);
+      else if (b.field === 'jaga') M.guardHouse(kit, b.level);
       else { M.field(kit, b.level); slot.group.add(riceMesh()); }
       slot.group.add(kit.mesh());
     }

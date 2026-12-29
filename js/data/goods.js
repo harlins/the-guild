@@ -1,25 +1,27 @@
 import { TIERS } from './careers.js';
 
-// Barang. Yang punya `meal` hanya dijual di warung, `export` hanya lewat kapal; sisanya diperdagangkan di pasar.
+// Barang. Yang punya `meal` hanya dijual di warung, `export` hanya lewat kapal, `inner` hanya dipakai sendiri; sisanya diperdagangkan di pasar.
 export const GOODS = {
   padi: { name: 'Padi', base: 3 }, kelapa: { name: 'Kelapa', base: 4 }, jahe: { name: 'Jahe', base: 6 },
   kayu: { name: 'Kayu', base: 3 }, ikan: { name: 'Ikan asin', base: 5 },
   beras: { name: 'Beras', base: 7 }, gula: { name: 'Gula aren', base: 7 }, minyak: { name: 'Minyak kelapa', base: 12 }, benih: { name: 'Benih unggul', base: 26 },
   bumbu: { name: 'Bumbu', base: 9 },
   bijih: { name: 'Bijih besi', base: 5 }, pamor: { name: 'Batu pamor', base: 22 }, arang: { name: 'Arang', base: 5 }, besi: { name: 'Besi', base: 20 },
-  pisau: { name: 'Pisau', base: 27 }, cangkul: { name: 'Cangkul', base: 82 }, keris: { name: 'Keris', base: 235 },
+  pisau: { name: 'Pisau', base: 27 }, tombak: { name: 'Tombak', base: 45 }, cangkul: { name: 'Cangkul', base: 82 }, keris: { name: 'Keris', base: 235 },
   kunyit: { name: 'Kunyit', base: 5 }, kencur: { name: 'Kencur', base: 6 }, madu: { name: 'Madu', base: 12 }, akar: { name: 'Akar wangi', base: 8 },
   bubuk: { name: 'Bubuk kunyit', base: 17 }, berasKencur: { name: 'Beras kencur', base: 13 }, pegal: { name: 'Jamu pegal', base: 46 }, bugar: { name: 'Jamu bugar', base: 135 },
   garam: { name: 'Garam', base: 4 }, lada: { name: 'Lada', base: 24 }, pala: { name: 'Pala', base: 36 }, rempah: { name: 'Rempah pilihan', base: 54 },
+  bukti: { name: 'Bukti', base: 40, inner: true },
   petiRempah: { name: 'Peti rempah', base: 320, export: true }, petiObat: { name: 'Peti jamu', base: 205, export: true },
   wedang: { name: 'Wedang jahe', base: 8, meal: 'minum', spoil: 0.6 }, kue: { name: 'Kue beras', base: 9, meal: 'makan', spoil: 0.2 },
   nasi: { name: 'Nasi bakul', base: 14, meal: 'makan', spoil: 0.35 }, tumpeng: { name: 'Tumpeng kecil', base: 52, meal: 'jamuan', spoil: 0.3 },
 };
-export const MARKET_GOODS = Object.keys(GOODS).filter((g) => !GOODS[g].meal && !GOODS[g].export);
+export const MARKET_GOODS = Object.keys(GOODS).filter((g) => !GOODS[g].meal && !GOODS[g].export && !GOODS[g].inner);
 for (const g of MARKET_GOODS) GOODS[g].market = Math.min(160, Math.max(14, Math.round(900 / GOODS[g].base)));
 
-// `cost`: uang yang dibayar saat mulai; `coin`: uang yang diterima saat selesai; `extra`: mati sampai pemain menyalakannya.
-const R = (field, tier, name, inputs, out, { cost = 0, coin = 0, extra = false } = {}) => ({ field, tier, name, in: inputs, out, cost, coin, extra });
+// `cost`: uang yang dibayar saat mulai; `coin`: uang yang diterima saat selesai; `extra`: mati sampai pemain menyalakannya;
+// `raid`: melemahkan gerombolan.
+const R = (field, tier, name, inputs, out, { cost = 0, coin = 0, extra = false, raid = false } = {}) => ({ field, tier, name, in: inputs, out, cost, coin, extra, raid });
 export const RECIPES = {
   padi: R('tani', 1, 'Panen padi', {}, { padi: 4 }),
   kelapa: R('tani', 1, 'Petik kelapa', {}, { kelapa: 3 }),
@@ -50,6 +52,7 @@ export const RECIPES = {
   arang: R('besi', 2, 'Bakar arang', { kayu: 2 }, { arang: 3 }),
   besi: R('besi', 2, 'Lebur besi', { bijih: 3, arang: 1 }, { besi: 2 }),
   pisau: R('besi', 3, 'Tempa pisau', { besi: 1, kayu: 1 }, { pisau: 2 }),
+  tombak: R('besi', 3, 'Tempa tombak', { besi: 1, kayu: 2 }, { tombak: 1 }),
   cangkul: R('besi', 4, 'Tempa cangkul', { besi: 2, kayu: 1 }, { cangkul: 1 }),
   keris: R('besi', 5, 'Tempa keris', { besi: 3, pamor: 1, kayu: 2, arang: 1 }, { keris: 1 }),
 
@@ -63,6 +66,12 @@ export const RECIPES = {
   kontrakAlat: R('dagang', 4, 'Kontrak perlengkapan kapal', { pisau: 2, minyak: 1 }, {}, { coin: 108, extra: true }),
   petiRempah: R('dagang', 5, 'Siapkan peti rempah', { rempah: 4, kayu: 2 }, { petiRempah: 1 }),
   petiObat: R('dagang', 5, 'Siapkan peti jamu', { pegal: 2, madu: 2, kayu: 1 }, { petiObat: 1 }, { extra: true }),
+
+  ronda: R('jaga', 1, 'Ronda pasar dan kampung', {}, {}, { coin: 10 }),
+  jagaGudang: R('jaga', 2, 'Jaga gudang klien', { minyak: 1 }, {}, { coin: 30 }),
+  kawal: R('jaga', 3, 'Kawal kiriman klien', { pisau: 1 }, {}, { coin: 56 }),
+  lacak: R('jaga', 4, 'Cari bukti dan jejak', {}, { bukti: 1 }),
+  sergap: R('jaga', 5, 'Sergap gerombolan', { bukti: 2, tombak: 1 }, {}, { coin: 225, raid: true }),
 };
 const valueOf = (list) => Object.entries(list).reduce((sum, [g, n]) => sum + GOODS[g].base * n, 0);
 // Lama kerja diturunkan dari nilai tambah, supaya semua resep pada satu jenjang sama menguntungkannya.
@@ -89,7 +98,7 @@ export const NEWS = [
 // Tingkat kesulitan. `pay`: upah pemain sebagai pekerja; `wage`: upah yang dibayar pemain;
 // `rival`: daya tarik warung pesaing; `debt`: batas bangkrut; `quit`: kas saat pekerja mulai pergi.
 export const DIFFICULTY = {
-  mudah: { name: 'Mudah', money: 60, pay: 1.25, wage: 0.8, tax: 0.05, rival: -0.5, debt: -600, quit: -300, about: 'Gaji Anda lebih besar, upah pekerja dan pajak rendah, utang lebih longgar.' },
-  sedang: { name: 'Sedang', money: 20, pay: 1, wage: 1, tax: 0.1, rival: 0, debt: -300, quit: -100, about: 'Seimbang. Kerja tekun akan terbayar.' },
-  sulit: { name: 'Sulit', money: 10, pay: 0.85, wage: 1.2, tax: 0.18, rival: 0.5, debt: -200, quit: -50, about: 'Gaji Anda kecil, upah pekerja dan pajak tinggi, utang cepat berujung bangkrut.' },
+  mudah: { name: 'Mudah', crime: 0.6, money: 60, pay: 1.25, wage: 0.8, tax: 0.05, rival: -0.5, debt: -600, quit: -300, about: 'Gaji Anda lebih besar, upah pekerja dan pajak rendah, utang lebih longgar.' },
+  sedang: { name: 'Sedang', crime: 1, money: 20, pay: 1, wage: 1, tax: 0.1, rival: 0, debt: -300, quit: -100, about: 'Seimbang. Kerja tekun akan terbayar.' },
+  sulit: { name: 'Sulit', crime: 1.4, money: 10, pay: 0.85, wage: 1.2, tax: 0.18, rival: 0.5, debt: -200, quit: -50, about: 'Gaji Anda kecil, upah pekerja dan pajak tinggi, utang cepat berujung bangkrut.' },
 };

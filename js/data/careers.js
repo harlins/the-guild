@@ -17,6 +17,8 @@ export const FIELDS = {
   besi: { name: 'Pandai Besi', cost: 900, capital: 400, site: 'tambang', shops: ['Bengkel', 'Bengkel Keris'], about: 'Dari bijih tambang sampai keris.' },
   dagang: { name: 'Saudagar', cost: 1000, capital: 1000, site: 'dermaga', shops: ['Gudang', 'Gudang Besar'], about: 'Membeli murah, menjual mahal, dan berlayar ke bandar lain.',
     titles: ['Kuli Angkut', 'Penjaja', 'Juru Timbang', 'Juru Tawar', 'Nakhoda'] },
+  jaga: { name: 'Pengawal', cost: 820, capital: 450, site: 'pasar', shops: ['Rumah Jaga', 'Benteng Jaga'], about: 'Menjaga orang dan barang, lalu memburu gerombolan.',
+    titles: ['Peronda', 'Penjaga Gudang', 'Pengawal Kiriman', 'Pelacak', 'Kepala Regu'] },
 };
 /** Nama jenjang; sebagian bidang punya sebutan sendiri. */
 export const tierName = (field, tier) => FIELDS[field].titles?.[tier - 1] ?? TIERS[tier - 1].name;
@@ -28,6 +30,18 @@ export const PORTS = {
   karang: { name: 'Karang Wangi', rounds: 2, price: 1.18, wind: 'musim kemarau', delay: 0.1, against: 0.5, loss: 0.05 },
   seroja: { name: 'Pulau Seroja', rounds: 3, price: 1.4, wind: 'musim hujan', delay: 0.1, against: 0.5, loss: 0.15 },
 };
+// Jenjang Penyamun. Pekerjaannya malam hari; naik karena kepercayaan gerombolan, bukan jam kerja.
+// `heat`: kenaikan buron, `fine`: denda bila tertangkap, `at`: tempat di PLACES atau LOTS.
+export const SHADOW = [
+  { name: 'Pengintai', job: 'Mengamati rute kuli', at: 'pasar', pay: [6, 12], chance: 0.82, heat: 4, fine: 15 },
+  { name: 'Pencopet', job: 'Mencopet di pasar', at: 'pasar', pay: [16, 34], chance: 0.72, heat: 9, fine: 25 },
+  { name: 'Penyusup', job: 'Menyusup ke gudang orang', at: 'gudangRatna', pay: [45, 85], chance: 0.64, heat: 13, fine: 45 },
+  { name: 'Penyelundup', job: 'Menyelundupkan barang lewat dermaga', at: 'dermaga', pay: [85, 150], chance: 0.66, heat: 13, fine: 80 },
+  { name: 'Pembegal', job: 'Mencegat kiriman di jalan hutan', at: 'hutan', pay: [140, 250], chance: 0.6, heat: 17, fine: 130 },
+  { name: 'Kepala Gerombolan', job: 'Membagi tugas dan hasil', at: 'rawa', pay: [50, 80], chance: 0.9, heat: 8, fine: 200 },
+];
+export const MAX_GUARDS = 4;
+
 // Jumlah tempat kerja per jenjang 1-5 untuk setiap tingkat bangunan.
 export const SLOTS = [[2, 1, 1, 1, 1], [3, 2, 2, 2, 1]];
 
@@ -37,7 +51,8 @@ export const FOCUS = {
   belajar: { name: 'Belajar', out: 0.85, defect: 1, learn: 1.35, about: 'Keahlian naik lebih cepat, hasil berkurang.' },
 };
 
-// Kejadian saat bekerja. Efek: money, fame, learn (poin keahlian jenjang sekarang).
+// Kejadian saat bekerja. Efek: money, fame, learn (poin keahlian jenjang sekarang); `caught`: peluang ketahuan.
+// `field`: hanya muncul di bidang itu.
 export const EVENTS = [
   { text: 'Seorang rekan kelelahan dan meminta Anda menggantikan bebannya.', options: [
     { label: 'Bantu dia', fame: 2, learn: -3, result: 'Ia menceritakan kebaikan Anda kepada tetangga.' },
@@ -54,4 +69,10 @@ export const EVENTS = [
   { text: 'Hujan deras menghentikan pekerjaan sebentar.', options: [
     { label: 'Bereskan peralatan', learn: 5, result: 'Anda jadi hafal kegunaan setiap alat.' },
     { label: 'Mengobrol dengan yang lain', fame: 1, result: 'Anda pulang dengan beberapa kenalan baru.' }] },
+  { field: 'jaga', text: 'Seorang asing menawarkan 45 kepeng asalkan Anda menoleh ke arah lain malam ini.', options: [
+    { label: 'Tolak dan laporkan', fame: 4, learn: 5, result: 'Kepala regu mencatat kejujuran Anda.' },
+    { label: 'Terima suapnya', money: 45, caught: 0.35, caughtFame: -12, result: 'Tidak ada yang melihat. Untuk kali ini.', caughtResult: 'Ada saksi. Nama Anda jadi bahan bisik-bisik.' }] },
+  { field: 'jaga', text: 'Anda melihat kawan lama membawa barang yang tampaknya curian.', options: [
+    { label: 'Tahan dia', fame: 3, learn: 6, result: 'Ia marah, tetapi pemilik barang berterima kasih.' },
+    { label: 'Biarkan pergi', learn: -4, result: 'Ia menghilang di balik pasar.' }] },
 ];
