@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BUILDINGS, GOODS, MARKET_GOODS, RECIPES } from '../js/data/goods.js';
+import { BUILDINGS, DIFFICULTY, GOODS, MARKET_GOODS, RECIPES } from '../js/data/goods.js';
 import { LOTS, NODES, PLACES, findPath, pathLength, distance } from '../js/sim/map.js';
 import { buy, price, sell } from '../js/sim/market.js';
 import { position, step, walkTo } from '../js/sim/move.js';
@@ -9,8 +9,8 @@ import * as S from '../js/sim/sim.js';
 const day = (s) => { let r; do r = S.tick(s); while (!r); return r; };
 const run = (s, type, args) => { const r = S.command(s, type, args); assert.ok(r.ok, r.reason); return r; };
 const hire = (s, b, n = 1) => { for (let i = 0; i < n; i++) run(s, 'hire', { id: b.id, person: S.candidates(s)[0].id }); };
-function shop(seed = 7) {
-  const s = S.newGame({ seed });
+function shop(seed = 7, difficulty = 'sedang') {
+  const s = S.newGame({ seed, difficulty });
   run(s, 'build', { lot: 'kavlingJalan' });
   for (const b of s.buildings) hire(s, b);
   return s;
@@ -80,7 +80,7 @@ test('laporan cocok dengan perubahan kas', () => {
 
 test('utang besar mengakhiri permainan', () => {
   const s = S.newGame();
-  s.money = S.DEBT_LIMIT;
+  s.money = DIFFICULTY.sedang.debt;
   assert.ok(day(s).over);
   assert.equal(S.tick(s), null);
 });
@@ -92,6 +92,25 @@ test('perintah yang tidak sah ditolak tanpa mengubah kas', () => {
   assert.equal(S.command(s, 'upgrade', { id: s.buildings[0].id }).ok, false);
   assert.equal(S.command(s, 'build', { lot: 'sawahBarat' }).ok, false);
   assert.equal(s.money, 10);
+});
+
+test('tingkat kesulitan mengurutkan hasil, dan yang sulit tetap bisa untung', () => {
+  const total = (level) => [1, 2, 3].reduce((sum, seed) => {
+    const s = shop(seed, level);
+    S.command(s, 'walk', { node: LOTS.kavlingJalan.node });
+    for (let i = 0; i < 12; i++) day(s);
+    return sum + s.history.slice(1).reduce((a, r) => a + r.profit, 0);
+  }, 0);
+  const [mudah, sedang, sulit] = ['mudah', 'sedang', 'sulit'].map(total);
+  assert.ok(mudah > sedang && sedang > sulit && sulit > 0, `${mudah} ${sedang} ${sulit}`);
+});
+
+test('kesulitan bisa diganti di tengah permainan', () => {
+  const s = shop(), before = S.wageOf(s, s.people[0]), { money } = s;
+  run(s, 'setDifficulty', { level: 'sulit' });
+  assert.ok(S.wageOf(s, s.people[0]) > before);
+  assert.equal(s.money, money);
+  assert.equal(S.command(s, 'setDifficulty', { level: 'toString' }).ok, false);
 });
 
 for (const seed of [1, 2, 3, 4]) {

@@ -13,6 +13,9 @@ The game is a PWA: after the first visit it works offline, and it can be install
 **Pasang sebagai aplikasi** on the start screen or under **Setelan**. Progress stays in the browser (IndexedDB) on that device; use
 **Setelan** to download or open a save file.
 
+Difficulty (Mudah, Sedang, Sulit) affects wages, taxes, the rival food stall and how much debt you can carry.
+It can be changed at any time under **Setelan**; starting money only applies to a new game.
+
 ## Play locally
 
 ```bash

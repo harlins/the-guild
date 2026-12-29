@@ -1,5 +1,5 @@
 // Simpanan lokal di IndexedDB, plus ekspor/impor berkas JSON.
-import { BUILDINGS, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
+import { BUILDINGS, DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
 import { HOUSES, LOTS, NODES } from '../sim/map.js';
 import { ATTRS, SAVE_VERSION } from '../sim/sim.js';
 
@@ -38,6 +38,8 @@ export function parse(text) {
     && w.path.every((n, i) => NODES.has(n) && (i === 0 || NODES.get(w.path[i - 1]).links.includes(n)))
     && (w.path.length === 0 || (w.path.length > 1 && w.leg >= 0 && w.leg < w.path.length - 1)));
 
+  s.difficulty ??= 'sedang'; // simpanan sebelum ada tingkat kesulitan
+  need(typeof s.difficulty === 'string' && Object.hasOwn(DIFFICULTY, s.difficulty));
   need([s.rng, s.round, s.minute, s.money, s.fame, s.nextId].every(num) && s.minute >= 0 && s.minute < 1440 && NEWS[s.news]);
   need([s.people, s.buildings, s.log, s.history].every(Array.isArray) && s.people.length <= 60 && s.done && typeof s.done === 'object');
   map(s.market, goods, (v) => num(v) && v > 0);
