@@ -24,7 +24,7 @@ test('simpanan di tengah hari berlanjut persis sama', () => {
   assert.deepEqual(a, b);
 });
 
-for (const version of [2, 3]) {
+for (const version of [2, 3, 4]) {
   test(`simpanan versi ${version} dilanjutkan dengan bidang baru`, () => {
     const text = readFileSync(new URL(`./fixtures/simpanan-v${version}.json`, import.meta.url), 'utf8'), old = JSON.parse(text), s = parse(text);
     assert.equal(old.version, version);

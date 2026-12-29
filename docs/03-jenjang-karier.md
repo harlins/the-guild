@@ -24,7 +24,7 @@ Satu ronde = 1 hari game = 6 bulan usia. Usaha boleh dibeli tanpa keahlian asalk
 | 3 Juru | 72 | 2 | Gula aren | Wedang jahe, kue beras | Beras kencur | Pisau |
 | 4 Tukang | 105 | 2,5 | Minyak kelapa | Nasi bakul | Jamu pegal | Cangkul |
 | 5 Ahli | 150 | 3 | Benih unggul | Tumpeng kecil | Jamu bugar | Keris |
-| 6 Pengelola | 210 | 3 | Orang dan mutu | sama | sama | sama |
+| 6 Pengelola | 170 | 3 | Orang dan mutu | sama | sama | sama |
 
 Saudagar memakai upah dan lama belajar yang sama dengan sebutan sendiri (bagian 6).
 Lama belajar adalah perkiraan dasar; bakat Nalar dan cara kerja mengubahnya. **Nanti:** Tenun, Lontar.
@@ -104,7 +104,42 @@ sudah jadi dibayar murah dan nama baik turun. Tawaran boleh diabaikan.
   dibeli kuli di pasar.
 - Panel kavling menampilkan modal kerja yang dianjurkan di luar harga usaha.
 - Pelamar punya jenjang, keahlian, dan upah yang berbeda. Pekerja belajar dan bisa dinaikkan.
-- **Nanti:** sifat pekerja, tawar-menawar upah, penjualan usaha, dan Pengelola dengan anggaran.
+- Setiap orang punya satu sifat: rajin, teliti, ceroboh, setia, atau biasa saja. Sifat mengubah hasil,
+  cacat, dan upah. Yang setia tidak bisa dibajak dan jarang pergi saat Anda berutang.
+- Laba tiap usaha dicatat sendiri dan tampil di **Karier > Usaha**, sebelum pajak.
+- **Nanti:** tawar-menawar upah dan penjualan usaha.
+
+### Pengelola
+
+Setiap usaha punya satu tempat Pengelola. Kehadirannya mempercepat semua orang sampai 35%, sesuai
+keahliannya. Pemain boleh mengisinya sendiri, tetapi keputusan harian tetap di tangan pemain.
+Pengelola yang direkrut bertindak setiap pagi sesuai tugas yang diserahkan:
+
+| Tugas | Yang dilakukan | Awalnya |
+|---|---|---|
+| Pekerja | Mengisi tempat kosong (paling banyak 3 orang sehari), menaikkan yang mampu, mengganti yang lemah | Aktif |
+| Pesanan dan rute | Menerima pesanan yang sanggup dikerjakan, memilih rute kapal sesuai angin dan kas | Aktif |
+| Pengawal | 0-2 orang sesuai bahaya; tidak pernah untuk Tani dan Kuliner | Aktif |
+| Bangunan | Meningkatkan bangunan saat uang berlebih | Mati |
+
+- Pengelola hanya merekrut kalau uang di atas kas cadangan cukup untuk 80% tagihan **semua** usaha.
+- Kalau usaha merugi beberapa ronde dan kas menipis, ia mengurangi satu orang per ronde.
+- Pengelola yang kurang ahli lebih sering salah memilih orang, pesanan, dan rute.
+
+### Wangsa saingan
+
+| Wangsa | Bidang | Watak |
+|---|---|---|
+| Wiguna | Tani, Kuliner | Tekun: perang harga |
+| Kencana | Jamu, Saudagar | Cerdik: membajak pekerja, menyebar kabar |
+| Rangga | Pandai Besi, Pengawal | Keras: menyewa gerombolan |
+
+- Hubungan bernilai -100 sampai 100 dan perlahan kembali ke nol. Makin buruk, makin sering diserang.
+- Serangan baru mulai setelah usaha pertama pemain berumur lebih dari 3 ronde.
+- Pemain bisa mengirim hadiah, berdamai 8 ronde (hubungan minimal 25), dan menjalankan satu intrik per
+  ronde: menyebar kabar, membajak pekerja, atau menekan harga. Menyerang saat damai menurunkan nama baik.
+- Hubungan -60 ke bawah: wangsa itu menolak lamaran kerja pemain.
+- Penyusup ke atas boleh memilih wangsa sasaran.
 
 ## 9. Syarat politik (Nanti)
 

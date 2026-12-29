@@ -1,5 +1,6 @@
 // Keahlian: berapa banyak yang dihasilkan seseorang pada suatu jenjang, dan seberapa sering cacat.
 import { FIELDS, TIERS } from '../data/careers.js';
+import { traitOf } from '../data/rivals.js';
 
 export const newKnowledge = () => Object.fromEntries(Object.keys(FIELDS).map((f) => [f, TIERS.map(() => 0)]));
 
@@ -21,4 +22,7 @@ export function rate(top, exp, tier) {
   return { out: 0.6 + 0.004 * known, defect: 0.12 * (1 - known / 100), gap };
 }
 export const ratePlayer = (player, field, tier) => rate(reached(player.know[field]), player.know[field][tier - 1], tier);
-export const ratePerson = (p, field, tier) => (p.field === field ? rate(p.tier, p.exp, tier) : rate(1, 0, tier));
+export function ratePerson(p, field, tier) {
+  const r = p.field === field ? rate(p.tier, p.exp, tier) : rate(1, 0, tier), t = traitOf(p);
+  return { out: r.out * t.out, defect: Math.min(0.9, r.defect * t.defect), gap: r.gap };
+}

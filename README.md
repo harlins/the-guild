@@ -9,8 +9,8 @@ medicine, smithing, trade or guard work, work up through six tiers, then buy a s
 produce and how much is ruined. At night you can also work for the outlaws of Rawa Kelam, while guards protect shipments
 from them.
 
-**Status:** stages 0, 1, 2A, 2B-1 and 2B-2 of the [game plan](docs/02-rencana-game.md) are playable. Managers for your
-own shops, marriage, heirs, rival dynasties, trials and offices are not built yet.
+**Status:** stages 0, 1, 2A and 2B-1 to 2B-3 of the [game plan](docs/02-rencana-game.md) are playable. The weaving field,
+marriage, heirs, trials and offices are not built yet.
 
 **Play:** <https://harlins.github.io/wangsa-bandar/>
 

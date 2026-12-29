@@ -5,7 +5,7 @@ export const TIERS = [
   { name: 'Juru', wage: 72, rounds: 2, worth: 0.27 },
   { name: 'Tukang', wage: 105, rounds: 2.5, worth: 0.39 },
   { name: 'Ahli', wage: 150, rounds: 3, worth: 0.56 },
-  { name: 'Pengelola', wage: 210, rounds: 3 },
+  { name: 'Pengelola', wage: 170, rounds: 3 },
 ];
 export const CRAFT_TIERS = 5;
 

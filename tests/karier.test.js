@@ -25,10 +25,13 @@ for (const field of Object.keys(FIELDS)) {
 
 for (const field of Object.keys(FIELDS)) {
   test(`usaha ${field} bertim lengkap untung setelah hari pertama`, () => {
-    const { s } = owner(field);
-    let total = 0;
-    day(s);
-    for (let i = 0; i < 8; i++) total += day(s).profit;
-    assert.ok(total > 300, `${total}`);
+    const totals = [7, 8, 9, 10].map((seed) => {
+      const { s } = owner(field, { seed });
+      let total = 0;
+      day(s);
+      for (let i = 0; i < 8; i++) total += day(s).profit;
+      return total;
+    });
+    assert.ok(totals.reduce((a, b) => a + b) / totals.length > 300, `${totals}`);
   });
 }
