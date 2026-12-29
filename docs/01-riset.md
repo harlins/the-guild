@@ -50,6 +50,21 @@ sebelumnya kecuali kampanye). Tanggal harinya berbeda antar sumber. [A/B]
 - Usia sekolah sekitar 3-4 dan magang 8-12 (sumber berbeda); dewasa pada 16. [B, ?]
 - Permainan berakhir saat garis keturunan habis. [A]
 
+### Karier dan karyawan (dari manual resmi)
+Dibaca lewat pencarian kata kunci, bukan halaman demi halaman. PDF tidak disimpan di repo ini.
+
+| Topik | The Guild 1 | The Guild 2 |
+|---|---|---|
+| Awal | Pilih orang tua dan satu dari 8 pekerjaan; mulai di tingkat keahlian pertama dan boleh punya usaha kecil | Pilih kelas dan bakat |
+| Keahlian tokoh | 6 tingkat per pekerjaan, naik lewat kursus | Poin pengalaman dan level karakter |
+| Karyawan | Mulai sebagai pemula, bisa dinaikkan setelah 4 tahun sehingga lebih cepat | 6 level, naik dengan bekerja; upah mengikuti level |
+| Pengelola | Bisa mengurus produksi, angkutan, beli, dan jual dengan anggaran | Pengelola otomatis, penuh atau sebagian, dengan anggaran |
+| Ganti bidang | Bisa mempelajari pekerjaan lain | Lewat kelas dan pernikahan |
+| Kendali | Terutama menu, dengan jatah tindakan per ronde | Pilih tokoh, lalu klik kanan tempat atau bangunan |
+
+Awal sebagai buruh miskin yang melamar kerja **tidak ditemukan** di bagian yang dibaca. Di game kita
+itu menjadi ciri khas sendiri.
+
 ### Gelar, politik, dan hukum
 - Gelar dibeli di balai kota: rakyat jelata -> warga -> patricius -> bangsawan. [A]
 - Gelar membuka rumah lebih baik, usaha tambahan, dan hak melamar jabatan. [A]
@@ -105,6 +120,9 @@ Dibaca langsung:
 - [VideoGamer](https://www.videogamer.com/reviews/the-guild-2-review)
 - [GameWatcher](https://www.gamewatcher.com/the-guild-2/review)
 - [A Good Little Nothing](https://agoodlittlenothing.wordpress.com/2014/07/23/the-guild-ii-renaissance-review-tips-game-play-dynamics/)
+- [Manual The Guild 1 Gold, Aspyr](http://files.aspyr.com/support/Guild%20Gold.pdf)
+- [Manual The Guild 2, Steam](https://cdn.akamai.steamstatic.com/steam/apps/39660/manuals/Guild2_Manual.pdf)
+- [Manual Renaissance, Steam](http://cdn.akamai.steamstatic.com/steam/apps/39680/manuals/Gilde2RenManual_English.pdf)
 - [Batas GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 
 Lewat ringkasan pencarian:

@@ -15,10 +15,10 @@ kota pelabuhan fiktif di pesisir utara Jawa sekitar 1450. Lihat [riset](01-riset
 
 ## 2. Putaran permainan
 
-Kelola usaha -> dapat kepeng dan nama baik -> naik derajat -> raih jabatan -> hadapi saingan ->
-siapkan ahli waris -> lanjutkan sebagai generasi berikutnya.
+Miskin -> melamar kerja -> naik jenjang -> beli usaha -> rekrut pekerja -> angkat pengelola ->
+kuasai bidang lain -> politik -> ahli waris. Rinciannya di [Jenjang karier](03-jenjang-karier.md).
 
-- 1 ronde = 1 hari game = 2 tahun usia; sekitar 10 menit pada kecepatan 1x.
+- 1 ronde = 1 hari game = 6 bulan usia (versi sekarang masih 2 tahun); sekitar 10 menit pada kecepatan 1x.
 - Kecepatan: jeda, 1x, 2x, 4x. Perintah bisa diberikan saat jeda.
 - Pagi: rencana. Siang: produksi dan pasar. Sore: sosial dan sidang. Malam: intrik.
 - Akhir ronde: upah, pajak, penuaan, dan laporan.
@@ -123,7 +123,8 @@ di ponsel menengah dengan 150 warga terlihat, unduhan awal di bawah 5 MB, dan dr
 |---|---|---|
 | 0. Fondasi | Halaman, three.js lokal, kamera, waktu, tes, deploy Pages | Adegan tampil di URL publik tanpa error |
 | 1. Irisan bermain | Kota kecil, 1 tokoh, sawah + warung, pasar, pekerja, simpan/muat | Bisa untung/rugi 5 ronde |
-| 2. Ekonomi | 4 jalur dasar, rantai barang, otomasi, 3 saingan | Simulasi 50 ronde tanpa ekonomi macet |
+| 2A. Karier | Mulai miskin, lowongan, 4 jenjang, keahlian, bidang Tani, Kuliner, dan Pandai Besi | Dari 20 kepeng sampai membeli usaha pertama |
+| 2B. Pemilik | Slot per jenjang, cacat produksi, pelamar beragam, pengelola, bidang Tenun dan Jamu, 3 saingan | Dua usaha berjalan tanpa diurus pemain selama 20 ronde |
 | 3. Wangsa | Relasi, menikah, anak, pendidikan, waris | Permainan lanjut ke generasi kedua |
 | 4. Kuasa | Derajat, jabatan, pemilihan, bukti, sidang, intrik | Bisa menang lewat dagang atau politik |
 | 5. Laut dan poles | Kapal, muson, acara, tutorial, audio, ponsel, keseimbangan | Pemain baru paham tanpa bantuan |

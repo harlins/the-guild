@@ -68,6 +68,7 @@ update. On `localhost` the service worker only runs with `?pwa` in the URL, so e
 
 - [Research](docs/01-riset.md): genre reference, historical setting and sources
 - [Game plan](docs/02-rencana-game.md): design, architecture and milestones
+- [Career ladder](docs/03-jenjang-karier.md): the next stage, from day labourer to owner
 
 ## Contributing
 
