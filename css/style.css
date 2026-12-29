@@ -36,7 +36,8 @@ small { display: block; color: var(--redup); font-size: .82rem; font-weight: 400
 #top dt { font-size: .8rem; color: var(--redup); }
 #top dd, #clock { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #money.debt { color: var(--rugi); }
-#time { display: grid; } #date { font-size: .8rem; color: var(--redup); }
+#time { display: grid; } #menu { white-space: nowrap; }
+#date { font-size: .8rem; color: var(--redup); }
 #speed, .segmented { display: flex; gap: 2px; }
 #speed button, .segmented button { border-radius: 0; background: var(--nila-2); }
 #speed button:first-child, .segmented button:first-child { border-radius: 6px 0 0 6px; }
@@ -88,6 +89,7 @@ dialog form { display: grid; gap: .9rem; }
 form h3 span { font-weight: 400; color: var(--redup); font-size: .9rem; margin-left: .4rem; }
 .stepper { display: flex; align-items: center; } .stepper output { width: 2.2rem; text-align: center; font-weight: 700; }
 .stack { display: grid; gap: .5rem; }
+.install p:empty { display: none; }
 .help { padding-left: 1.2rem; display: grid; gap: .3rem; }
 .ledger { font-size: 1rem; } .ledger tfoot { border-top: 2px solid var(--teks); font-weight: 700; } .ledger tfoot th { font-weight: 700; }
 figure svg { width: 100%; display: block; } figcaption { color: var(--redup); font-size: .88rem; }

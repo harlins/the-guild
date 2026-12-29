@@ -260,19 +260,19 @@ export function createUI(app) {
     show(h('h1', {}, 'Wangsa Bandar'),
       h('p', {}, 'Bandar Tirtawangi, pesisir utara Jawa, 1450. Anda mewarisi sepetak sawah dan ' + num(S.START_MONEY) + ' kepeng. Bangun nama keluarga Anda dari sana.'),
       onContinue && h('button', { class: 'primary', onclick: () => { close(); onContinue(); } }, 'Lanjutkan permainan'),
+      app.installButton(),
       form, h('p', { class: 'muted' }, 'Kota dan tokohnya rekaan. Permainan tersimpan di peramban ini saja.'));
   }
 
   function menu(actions) {
-    show(h('h2', {}, 'Menu'),
+    show(h('h2', {}, 'Setelan'),
       h('div', { class: 'stack' },
         h('button', { class: 'primary', onclick: () => { close(); actions.resume(); } }, 'Kembali bermain'),
         h('button', { onclick: actions.save }, 'Simpan sekarang'),
         h('button', { onclick: actions.exportFile }, 'Unduh berkas simpanan'),
         h('button', { onclick: actions.importFile }, 'Buka berkas simpanan'),
-        actions.install?.prompt && h('button', { onclick: actions.install.prompt }, 'Pasang sebagai aplikasi'),
         h('button', { onclick: actions.restart }, 'Wangsa baru')),
-      actions.install?.hint && h('p', { class: 'muted' }, actions.install.hint),
+      app.installButton(),
       h('h3', {}, 'Cara bermain'),
       h('ul', { class: 'help' },
         h('li', {}, 'Klik tanah untuk berjalan. Klik label atau bangunan untuk mengatur usaha.'),

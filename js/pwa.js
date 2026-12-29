@@ -1,5 +1,5 @@
 // Pemasangan sebagai aplikasi, main tanpa internet, dan pembaruan versi.
-import { $ } from './ui/dom.js';
+import { $, h } from './ui/dom.js';
 
 export function setupPwa({ beforeUpdate }) {
   let promptEvent = null;
@@ -11,16 +11,33 @@ export function setupPwa({ beforeUpdate }) {
     register(beforeUpdate).catch((error) => console.error('Mode luring tidak aktif:', error));
   }
 
-  return {
-    install() {
-      if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return null;
-      if (promptEvent) return { prompt: () => { promptEvent?.prompt(); promptEvent = null; } };
-      if (/iPhone|iPad/.test(navigator.userAgent)) {
-        return { hint: 'Untuk memasang di iPhone atau iPad: buka menu Bagikan di Safari, lalu Tambah ke Layar Utama. Simpanan di Safari tidak ikut pindah, jadi unduh berkasnya dulu.' };
-      }
-      return null;
-    },
-  };
+  /** Tombol pasang; null bila game sudah dibuka sebagai aplikasi. */
+  function installButton() {
+    if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) return null;
+    const hint = h('p', { class: 'muted', role: 'status' });
+    const button = h('button', { type: 'button', onclick: async () => {
+      if (!promptEvent) { hint.textContent = steps(); return; }
+      const event = promptEvent;
+      promptEvent = null; // hanya bisa dipakai sekali
+      event.prompt();
+      const { outcome } = await event.userChoice;
+      if (outcome === 'accepted') { button.hidden = true; hint.textContent = 'Terpasang. Buka Wangsa Bandar dari layar utama atau daftar aplikasi.'; }
+    } }, 'Pasang sebagai aplikasi');
+    return h('div', { class: 'stack install' }, button, hint);
+  }
+  return { installButton };
+}
+
+/** Langkah manual bila browser tidak menyediakan dialog pemasangan. */
+function steps() {
+  const ua = navigator.userAgent;
+  if (/iPhone|iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) {
+    return 'Di Safari, tekan Bagikan lalu Tambah ke Layar Utama. Simpanan di Safari tidak ikut pindah, jadi unduh berkasnya dulu lewat Setelan.';
+  }
+  if (/Android/.test(ua)) return 'Buka menu browser (⋮), lalu pilih Tambahkan ke layar utama atau Instal aplikasi. Bila sudah terpasang, buka dari layar utama.';
+  if (/Edg\//.test(ua)) return 'Buka menu ⋯ > Aplikasi, lalu instal situs ini sebagai aplikasi. Bila sudah terpasang, buka dari daftar aplikasi.';
+  if (/Chrome\//.test(ua)) return 'Klik ikon pasang di ujung kanan kolom alamat, atau cari Instal di menu ⋮. Bila sudah terpasang, buka dari daftar aplikasi.';
+  return 'Browser ini mungkin belum mendukung pemasangan. Coba buka game ini di Chrome atau Edge.';
 }
 
 async function register(beforeUpdate) {
