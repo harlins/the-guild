@@ -7,11 +7,17 @@ build step. The game itself is in Indonesian.
 **Status:** stages 0 and 1 of the [game plan](docs/02-rencana-game.md) are playable. Marriage, heirs,
 rival dynasties, titles, offices and sea trade are not built yet.
 
+**Play:** <https://harlins.github.io/wangsa-bandar/>
+
+The game is a PWA: after the first visit it works offline, and it can be installed from the browser or
+from **Menu > Pasang sebagai aplikasi**. Progress stays in the browser (IndexedDB) on that device; use the
+menu to download or open a save file.
+
 ## Play locally
 
 ```bash
-git clone https://github.com/harlins/the-guild.git
-cd the-guild
+git clone https://github.com/harlins/wangsa-bandar.git
+cd wangsa-bandar
 npm start            # python3 -m http.server 8080
 ```
 
@@ -50,6 +56,10 @@ tests fail when they differ. Adding `?uji` to the URL exposes `window.uji` for d
 
 `.github/workflows/pages.yml` runs the tests and publishes `main` to GitHub Pages. In the repository
 settings, set **Pages > Source** to **GitHub Actions** once.
+
+`sw.js` lists every file to cache for offline play. When you add or remove a file, update that list; the
+tests fail when it is out of date. Each deployment gets its own cache version, and players choose when to
+update. On `localhost` the service worker only runs with `?pwa` in the URL, so edits show up immediately.
 
 ## Documents (Indonesian)
 
