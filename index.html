@@ -8,6 +8,8 @@
   <meta name="theme-color" content="#1b2b52">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nzj7mAvEITsaj71GtJT3O7hPlH11SIrRwZYaUYywYdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
   <script type="module" src="js/main.js"></script>
@@ -37,6 +39,7 @@
   </div>
 
   <dialog id="dialog"></dialog>
+  <div id="update" role="status" hidden><span>Versi baru tersedia.</span><button type="button" class="primary small">Simpan dan perbarui</button></div>
   <p id="toast" role="status"></p>
   <input id="file" type="file" accept="application/json,.json" hidden>
   <div id="fatal" hidden><h1>Wangsa Bandar</h1><p>Peramban ini tidak bisa menampilkan 3D (WebGL 2). Coba aktifkan akselerasi perangkat keras atau gunakan peramban versi terbaru.</p></div>

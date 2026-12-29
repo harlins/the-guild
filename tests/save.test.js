@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { parse } from '../js/save/store.js';
 import * as S from '../js/sim/sim.js';
@@ -41,4 +41,12 @@ test('halaman: hash CSP cocok, path relatif, dan berkas three.js ada', () => {
     assert.ok(!path.startsWith('/') && !path.startsWith('http'), path);
     assert.ok(existsSync(new URL(path, root)), path);
   }
+});
+
+test('PWA: daftar cache lengkap dan ikon manifest ada', () => {
+  const root = new URL('../', import.meta.url), read = (f) => readFileSync(new URL(f, root), 'utf8');
+  const listed = [...read('sw.js').match(/const FILES = \[(.*?)\];/s)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]).sort();
+  const actual = [...globSync(['css/**/*.css', 'js/**/*.js', 'vendor/**/*.js', 'icons/*.png'], { cwd: root }), 'index.html', 'icon.svg', 'manifest.webmanifest'].sort();
+  assert.deepEqual(listed, actual);
+  for (const { src } of JSON.parse(read('manifest.webmanifest')).icons) assert.ok(listed.includes(src), src);
 });

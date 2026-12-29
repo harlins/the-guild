@@ -3,6 +3,7 @@ import { createUI } from './ui/ui.js';
 import { $ } from './ui/dom.js';
 import { command, newGame, tick } from './sim/sim.js';
 import * as store from './save/store.js';
+import { setupPwa } from './pwa.js';
 
 const MINUTES_PER_SECOND = 1.8; // satu ronde 05.00-23.00 = 10 menit pada 1x
 const app = {
@@ -51,6 +52,7 @@ function openMenu() {
   const speed = app.speed;
   setSpeed(0);
   ui.menu({
+    install: pwa.install(),
     resume: () => setSpeed(speed),
     save: () => save(false),
     exportFile() {
@@ -63,6 +65,7 @@ function openMenu() {
     restart: () => ui.create(newWangsa, () => setSpeed(speed)),
   });
 }
+const pwa = setupPwa({ beforeUpdate: () => (app.started ? save(true) : null) });
 $('file').addEventListener('change', async (e) => {
   const [file] = e.target.files;
   e.target.value = '';
@@ -114,7 +117,7 @@ function frame(now) {
 let saved = null;
 try { saved = await store.load(); } catch (error) { console.error(error); ui.toast('Simpanan lama tidak bisa dibuka.'); }
 if (saved?.over) saved = null;
-const begin = (fn) => (arg) => { app.started = true; fn(arg); };
+const begin = (fn) => (arg) => { app.started = true; navigator.storage?.persist?.().catch(() => {}); fn(arg); };
 ui.create(begin(newWangsa), saved && begin(() => start(saved)));
 document.body.classList.add('ready');
 requestAnimationFrame(frame);

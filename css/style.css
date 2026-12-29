@@ -95,6 +95,7 @@ svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { s
 
 #toast { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 1rem; background: var(--teks); color: var(--nila); border-radius: 8px; padding: .6rem 1rem; max-width: calc(100vw - 2rem); opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; }
 #toast.show { opacity: 1; translate: -50% 0; }
+#update { position: fixed; left: 50%; top: 5.2rem; translate: -50% 0; display: flex; align-items: center; gap: .8rem; background: var(--teks); color: var(--nila); border-radius: 8px; padding: .5rem .6rem .5rem 1rem; width: max-content; max-width: calc(100vw - 1.6rem); }
 #fatal { position: fixed; inset: 0; display: grid; place-content: center; gap: .5rem; padding: 2rem; background: var(--nila); max-width: 100%; }
 
 @media (max-width: 860px) {
@@ -104,6 +105,7 @@ svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { s
   #side { width: auto; right: .8rem; }
   body:has(#panel:not([hidden])) #side { display: none; }
   #goals { font-size: .87rem; padding: .5rem .8rem; }
+  #update { top: 10.6rem; }
   .label { padding: .35rem .6rem; }
 }
 @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
