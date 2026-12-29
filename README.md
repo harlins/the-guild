@@ -1,6 +1,14 @@
 # the-guild
 
-> Project description to be added.
+> An original 3D browser life simulator about building a merchant dynasty in a fictional
+> 15th-century Javanese port city. Plain HTML, CSS and JavaScript, designed for GitHub Pages.
+
+Working title: **Wangsa Bandar**. Status: planning; there is no playable build yet.
+
+## Documents (Indonesian)
+
+- [Research](docs/01-riset.md): genre reference, historical setting and sources
+- [Game plan](docs/02-rencana-game.md): design, architecture and milestones
 
 ## Getting started
 
