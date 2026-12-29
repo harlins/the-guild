@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Managers (Pengelola) for your own shops: they hire, promote and replace workers, take orders, pick
+  routes and guards, and can upgrade the building. You choose their duties and a cash reserve.
+- Three rival dynasties that own the town's employers, with wealth, relations, price wars, poaching,
+  rumours and hired outlaws. You can send gifts, make truces and plot back.
+- Tabs for career, shops and dynasties, profit per shop, worker traits, and a target for outlaw work.
 - Robbery: shipments, crates and warehouses can be raided. Hire up to four guards per shop.
 - Guard field (Pengawal) with its own shop, client trust, and raids that weaken the outlaws city-wide.
 - Outlaw path (Penyamun): six ranks of night work beside a day job, with trust, a wanted level, hiding,

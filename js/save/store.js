@@ -1,6 +1,7 @@
 // Simpanan lokal di IndexedDB, plus ekspor/impor berkas JSON.
 import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, MAX_GUARDS, PORTS, SHADOW, SLOTS, TIERS } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
+import { DUTIES, RESERVES, RIVALS } from '../data/rivals.js';
 import { HOUSES, LOTS, NODES, PLACES } from '../sim/map.js';
 import { ATTRS, SAVE_VERSION, upgradeSave } from '../sim/sim.js';
 
@@ -40,7 +41,7 @@ export function parse(text) {
   let s;
   try { s = JSON.parse(text); } catch { throw new Error('Berkas ini bukan simpanan Wangsa Bandar.'); }
   if (s?.version < 2) throw new Error('Simpanan ini dari versi sebelum ada jenjang karier dan tidak bisa dilanjutkan.');
-  if (s?.version === 2 || s?.version === 3) { try { upgradeSave(s); } catch { throw new Error('Isi simpanan rusak.'); } }
+  if (s?.version >= 2 && s.version < SAVE_VERSION) { try { upgradeSave(s); } catch { throw new Error('Isi simpanan rusak.'); } }
   if (s?.version !== SAVE_VERSION) throw new Error('Versi simpanan tidak didukung.');
   const num = Number.isFinite, str = (v) => typeof v === 'string' && v.length <= 80;
   const need = (ok) => { if (!ok) throw new Error('Isi simpanan rusak.'); };
@@ -57,7 +58,7 @@ export function parse(text) {
   need(has(DIFFICULTY, s.difficulty));
   need([s.rng, s.round, s.minute, s.money, s.fame, s.nextId, s.eventAt].every(num) && s.minute >= 0 && s.minute < 1440 && NEWS[s.news]);
   need(s.event === null || EVENTS[s.event]);
-  need([s.people, s.shops, s.log, s.history].every(Array.isArray) && s.people.length <= 110 && s.shops.length <= Object.keys(LOTS).length && s.done && typeof s.done === 'object');
+  need([s.people, s.shops, s.log, s.history].every(Array.isArray) && s.people.length <= 130 && s.shops.length <= Object.keys(LOTS).length && s.done && typeof s.done === 'object');
   map(s.market, goods, (v) => num(v) && v > 0);
   need(MARKET_GOODS.every((g) => g in s.market) && s.ledger && Object.values(s.ledger).every(num));
 
@@ -81,7 +82,11 @@ export function parse(text) {
   }
   need(s.shops.every((b) => Number.isInteger(b.guards) && b.guards >= 0 && b.guards <= MAX_GUARDS && percent(b.trust) && num(b.since)));
   need(percent(s.gang) && Array.isArray(s.robbed) && s.robbed.every((t) => typeof t === 'string'));
+  need(s.shops.every((b) => Array.isArray(b.duty) && b.duty.every((d) => has(DUTIES, d)) && RESERVES.includes(b.reserve) && num(b.net) && num(b.last) && num(b.trend)
+    && Array.isArray(b.did) && b.did.every((t) => typeof t === 'string')));
+  need(num(s.plotted) && s.rivals && Object.keys(RIVALS).every((id) => { const r = s.rivals[id]; return r && num(r.money) && num(r.relation) && Math.abs(r.relation) <= 100 && ['war', 'hired', 'hurt', 'gift', 'truce'].every((k) => count(r[k])); }));
   const dark = s.player?.shadow;
+  need(dark?.target === null || has(RIVALS, dark?.target));
   need(dark && Number.isInteger(dark.rank) && dark.rank >= 0 && dark.rank <= SHADOW.length && percent(dark.trust) && percent(dark.wanted)
     && [null, 'tugas', 'sembunyi'].includes(dark.night) && (dark.last === null || typeof dark.last?.text === 'string'));
   need(Array.isArray(s.orders) && s.orders.every((o) => o && s.shops.some((b) => b.id === o.shop && !b.owner) && has(GOODS, o.good)
@@ -90,9 +95,9 @@ export function parse(text) {
   const job = (j, max) => need(j === null || (j && s.shops.some((b) => b.id === j.shop) && tier(j.tier, max)));
   for (const p of s.people) {
     walker(p);
-    need(num(p.id) && str(p.name) && HOUSES[p.home] && has(FIELDS, p.field) && tier(p.tier, CRAFT_TIERS) && percent(p.exp) && str(p.goal) && has(PLACES, p.post));
+    need(num(p.id) && str(p.name) && HOUSES[p.home] && has(FIELDS, p.field) && tier(p.tier) && percent(p.exp) && str(p.goal) && has(PLACES, p.post));
     need([p.shift, p.ate, p.wait].every(num));
-    job(p.job, CRAFT_TIERS);
+    job(p.job, TIERS.length);
   }
   const { player } = s;
   walker(player);
@@ -101,7 +106,6 @@ export function parse(text) {
   need(player.know && Object.keys(FIELDS).every((f) => Array.isArray(player.know[f]) && player.know[f].length === TIERS.length && player.know[f].every(percent)));
   need(player.today && ['minutes', 'good', 'bad', 'progress', 'turn'].every((k) => count(player.today[k])));
   job(player.job, TIERS.length);
-  need(!player.job || player.job.tier <= CRAFT_TIERS || s.shops.find((b) => b.id === player.job.shop).owner);
   need(s.log.every((l) => l && typeof l.text === 'string' && num(l.round) && num(l.minute)));
   need(s.history.every((h) => h && num(h.round) && num(h.profit) && num(h.worth)));
   return s;

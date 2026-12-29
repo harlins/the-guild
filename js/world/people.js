@@ -5,7 +5,7 @@ import { isIndoors } from '../sim/sim.js';
 import { isMoving, position } from '../sim/move.js';
 import { Kit } from './kit.js';
 
-const MAX = 150;
+const MAX = 190;
 export const CLOTH = [0x2f4a86, 0x8a5424, 0xb23a32, 0x3f7a52, 0x7a3f6d, 0xd08a2c];
 const SKIN = [0x9a6540, 0xb07a4e, 0x855434];
 const spread = new Map([...Object.values(PLACES), ...Object.values(LOTS)].map((p) => [p.node, p.spread]));

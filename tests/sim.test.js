@@ -204,6 +204,7 @@ test('perampokan mengurangi barang dan masuk laporan', () => {
 
 test('penyergapan melemahkan gerombolan, yang pulih tanpa Pengawal', () => {
   const { s } = owner('jaga', { money: 6000 });
+  for (const r of Object.values(s.rivals)) r.truce = 99; // tanpa pembajakan penjaga
   for (let i = 0; i < 10; i++) day(s);
   assert.ok(s.gang < 40, `${s.gang}`);
   const idle = S.newGame();
