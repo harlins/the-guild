@@ -65,6 +65,28 @@ Dibaca lewat pencarian kata kunci, bukan halaman demi halaman. PDF tidak disimpa
 Awal sebagai buruh miskin yang melamar kerja **tidak ditemukan** di bagian yang dibaca. Di game kita
 itu menjadi ciri khas sendiri.
 
+### Bidang usaha The Guild 2 (dari manual resmi)
+
+| Kelas | Bidang | Bangunan tingkat 1 -> 2 -> 3 |
+|---|---|---|
+| Patron | Baker | Bake Shop -> Bakery -> Pastry Shop |
+| Patron | Farmer | Croft -> Farm -> Estate Farm |
+| Patron | Brewer | Public House -> Tavern -> Inn |
+| Craftsman | Smith | Foundry -> Smithy / Weapons Forge -> Goldsmithery / Armour Forge |
+| Craftsman | Tailor | Weaving Mill -> Tailor's Shop -> Clothing Shop |
+| Craftsman | Carpenter | Carpenter's Shop -> Turnery -> Joinery |
+| Scholar | Alchemist | Tinctury -> Alchemist's / Magician's Shop -> Inventor's Workshop / Mages' Guild |
+| Scholar | Priest | Church -> Dome -> Cathedral |
+| Rogue | Thief | Smugglers' Hole -> Thieves' Den -> Thieves' Guild |
+| Rogue | Robber | Robbers' Nest -> Robber Camp -> Robber Baron's Camp |
+
+- Tiga tingkat di atas adalah tingkat **bangunan**. Enam level adalah kemampuan **karyawan**, sama di
+  semua bidang; bukan nama jabatan.
+- Sumber bahan mentah berupa tempat di peta (ladang, urat bijih, habitat tanaman) yang bisa menipis
+  lalu pulih.
+- Edisi Renaissance menambah antara lain penggali kubur, bankir, pemahat batu, penghibur, dan tentara
+  bayaran. Sebagian nama hanya terlihat di judul bab. [?]
+
 ### Gelar, politik, dan hukum
 - Gelar dibeli di balai kota: rakyat jelata -> warga -> patricius -> bangsawan. [A]
 - Gelar membuka rumah lebih baik, usaha tambahan, dan hak melamar jabatan. [A]

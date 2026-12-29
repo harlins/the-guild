@@ -1,66 +1,77 @@
 # Jenjang karier
 
-Rancangan untuk Tahap 2. Angka di sini adalah titik awal dan akan disetel lewat simulasi.
+Aturan yang berlaku sejak Tahap 2A, ditambah rancangan tahap berikutnya (ditandai **Nanti**). Angka
+berasal dari simulasi tingkat Sedang dan masih bisa disetel.
 
 ## 1. Alur
 
 1. **Miskin.** Usia 16, 20 kepeng, menumpang di rumah kerabat, tanpa usaha. Biaya hidup 12 kepeng/ronde.
-2. **Pekerja.** Lihat lowongan, pilih bidang, lalu melamar dari jenjang terbawah.
-3. **Naik jenjang.** Keahlian penuh dan ada lowongan -> naik ke jenjang berikutnya.
-4. **Pengelola milik orang lain.** Merekrut, mengawasi, dan memecat dengan target dari pemilik.
-5. **Pemilik.** Beli usaha, kerjakan sendiri dulu, lalu isi slot dengan pekerja.
-6. **Juragan.** Angkat pengelola, lalu belajar bidang lain atau beli usaha berikutnya.
-7. **Politik.** Terbuka setelah keahlian dan arus kas cukup.
+2. **Pekerja.** Pilih bidang dan melamar. Buruh diterima tanpa pengalaman.
+3. **Naik jenjang.** Keahlian jenjang penuh -> melamar jenjang berikutnya.
+4. **Pengelola milik orang lain.** Mengganti satu bawahan tiap ronde; upah mengikuti mutu tim.
+5. **Pemilik.** Beli usaha (biasanya ronde 10-14), isi tempat kerja sendiri, lalu rekrut pekerja.
+6. **Juragan. Nanti:** angkat pengelola untuk usaha sendiri, lalu belajar bidang lain.
+7. **Politik. Nanti:** terbuka bertahap (bagian 7).
 
-Membeli usaha tidak wajib menunggu jenjang tertinggi. Pemain kaya boleh langsung membeli dan
-mengangkat pengelola, tetapi tanpa keahlian sendiri ia sulit menilai pelamar.
+Satu ronde = 1 hari game = 6 bulan usia. Usaha boleh dibeli tanpa keahlian asalkan uangnya cukup.
 
-## 2. Jenjang
+## 2. Enam jenjang
 
-| Jenjang | Tugas | Tani | Kuliner | Pandai Besi | Upah/ronde |
-|---|---|---|---|---|---|
-| 1 Buruh | Mengumpulkan bahan | Panen | Belanja, kayu bakar | Bijih dan arang | 30 |
-| 2 Magang | Mengolah bahan | Tumbuk beras | Siapkan bumbu | Lebur besi | 50 |
-| 3 Tukang | Membuat barang utama | Gula aren | Nasi, kue | Alat tani, pisau | 80 |
-| 4 Ahli | Barang bermutu tinggi | Benih unggul | Hidangan jamuan | Keris | 120 |
-| Pengelola | Orang, stok, dan penjualan | sama | sama | sama | 180 |
+| Jenjang | Upah/ronde | Ronde sampai penuh | Tani | Kuliner | Jamu | Pandai Besi |
+|---|---|---|---|---|---|---|
+| 1 Buruh | 30 | 1,5 | Panen padi, kelapa, jahe | Kayu bakar | Kunyit, kencur, madu, akar wangi | Bijih besi, batu pamor |
+| 2 Magang | 48 | 2 | Tumbuk beras | Ulek bumbu | Keringkan kunyit | Arang, lebur besi |
+| 3 Juru | 72 | 2 | Gula aren | Wedang jahe, kue beras | Beras kencur | Pisau |
+| 4 Tukang | 105 | 2,5 | Minyak kelapa | Nasi bakul | Jamu pegal | Cangkul |
+| 5 Ahli | 150 | 3 | Benih unggul | Tumpeng kecil | Jamu bugar | Keris |
+| 6 Pengelola | 210 | 3 | Orang dan mutu | sama | sama | sama |
 
-Bidang berikutnya: Tenun, Jamu, Lontar.
+Lama belajar adalah perkiraan dasar; bakat Nalar dan cara kerja mengubahnya. **Nanti:** Tenun, Lontar.
 
-## 3. Keahlian
+## 3. Tempat mengumpulkan bahan
 
-- Dicatat **per bidang dan per jenjang**, 0-100. Bertambah dengan bekerja.
-- Jenjang pertama penuh dalam sekitar 2 ronde, jenjang atas lebih lama. Nalar mempercepatnya.
-- Bidang kedua dan seterusnya lebih cepat, karena pengalaman umum terbawa.
-- Ahli waris mewarisi sebagian keahlian orang tua.
-
-Saat mengisi slot, hasil bergantung pada selisih antara jenjang slot dan jenjang yang dikuasai:
-
-| Selisih | Hasil | Cacat produksi |
+| Tempat | Bidang | Bahan |
 |---|---|---|
-| Sesuai atau di bawah kemampuan | 70-100% | 0-8% |
+| Lahan sendiri | Tani | Padi, kelapa, jahe |
+| Hutan | Kuliner | Kayu |
+| Lereng gunung | Jamu | Kunyit, kencur, madu, akar wangi |
+| Tambang besi | Pandai Besi | Bijih besi, batu pamor |
+
+Buruh berjalan ke tempat itu setiap pagi. **Nanti:** persediaan di tiap tempat menipis dan pulih,
+sehingga saingan ikut berebut.
+
+## 4. Resep berbahan banyak
+
+| Hasil | Bahan |
+|---|---|
+| Nasi bakul | 2 beras, 1 ikan asin, 1 bumbu, 1 kayu |
+| Tumpeng kecil | 3 beras, 2 ikan asin, 2 bumbu, 1 minyak |
+| Jamu bugar | 2 bubuk kunyit, 2 akar wangi, 1 madu, 1 minyak |
+| Keris | 3 besi, 1 pamor, 2 kayu (gagang dan sarung), 1 arang |
+
+## 5. Keahlian
+
+Dicatat per bidang dan per jenjang, 0-100, dan bertambah dengan bekerja.
+
+| Tempat kerja dibanding keahlian | Hasil | Cacat produksi |
+|---|---|---|
+| Sesuai atau di bawah kemampuan | 60-100% | 0-12% |
 | 1 jenjang di atas | 45% | 25% |
 | 2 jenjang di atas | 25% | 45% |
-| 3 jenjang di atas | 12% | 65% |
+| 3 jenjang atau lebih di atas | 12% | 65% |
 
-Buruh yang belum mahir membawa bahan lebih sedikit. Barang cacat tetap memakan bahan dan hanya laku
-sebagian kecil harga. Panel selalu menampilkan alasan hasil rendah.
+Barang cacat tetap memakan bahan dan hanya laku sebagian kecil harga. Panel menampilkan perkiraan
+hasil dan cacat sebelum pemain mengisi tempat kerja.
 
-## 4. Pekerja dan pengelola
+## 6. Usaha dan pekerja
 
-- Setiap pelamar punya bidang, jenjang, keahlian, sifat (rajin, teliti, ceroboh, setia), dan kisaran
-  upah. Upah bisa ditawar; terlalu rendah membuatnya cepat pergi.
-- Pekerja belajar sambil bekerja dan akan meminta kenaikan jenjang atau upah.
-- Usaha bisa jalan dengan slot kosong, tetapi rantainya tersendat di jenjang yang kosong.
-- Pengelola mengurus rekrutmen, pemecatan, bahan, produksi, dan penjualan dengan anggaran. Keahliannya
-  menentukan mutu keputusan. Pemain boleh menyerahkan semua atau sebagian tugas.
+- **Satu usaha per bidang.** Usaha tumbuh lewat peningkatan bangunan.
+- Tempat kerja tingkat 1: dua Buruh dan satu untuk tiap jenjang 2-5. Jenjang kosong berarti bahannya
+  dibeli kuli di pasar.
+- Pelamar punya jenjang, keahlian, dan upah yang berbeda. Pekerja belajar dan bisa dinaikkan.
+- **Nanti:** sifat pekerja, tawar-menawar upah, penjualan usaha, dan Pengelola dengan anggaran.
 
-## 5. Kepemilikan
-
-**Satu usaha per bidang.** Pertumbuhan lewat peningkatan bangunan, bukan menumpuk toko yang sama. Ini
-mendorong pemain menjelajahi semua bidang dan menjaga pasar kota kecil. Usaha dijual kembali 60% harga.
-
-## 6. Syarat politik
+## 7. Syarat politik (Nanti)
 
 | Jabatan | Bidang dikuasai |
 |---|---|
@@ -69,27 +80,43 @@ mendorong pemain menjelajahi semua bidang dan menjaga pasar kota kecil. Usaha di
 | Syahbandar | 3 |
 | Adipati Bandar | semua |
 
-Dibuat bertahap supaya politik mulai terasa sebelum permainan panjang. "Dikuasai" berarti jenjang Ahli.
+"Dikuasai" berarti keahlian Ahli penuh.
 
-## 7. Supaya bekerja tidak membosankan
+## 8. Jenjang Penyamun (Nanti)
 
-- Pilih cara kerja: **Rajin** (hasil), **Teliti** (sedikit cacat), atau **Belajar** (keahlian).
-- Target harian memberi bonus; kejadian singkat memberi pilihan.
-- Selesai kerja pukul 17.00, lalu malam dipakai untuk kerja sampingan, bergaul, atau istirahat.
-- Tombol **Lewati sampai pulang** untuk pemain yang ingin cepat.
+Penyamun tidak melamar dan tidak digaji. Ia diajak, mendapat **bagian hasil**, dan naik karena
+**kepercayaan gerombolan**, bukan karena jam kerja.
 
-## 8. Bakat
+| Jenjang | Tugas | Risiko utama |
+|---|---|---|
+| 1 Pengintai | Mengamati rute kuli dan jadwal penjaga | Diusir |
+| 2 Pencopet | Mengambil uang kecil di pasar | Denda, nama baik turun |
+| 3 Penyusup | Masuk gudang dan mencari rahasia | Bukti tertinggal |
+| 4 Penyelundup | Membawa barang tanpa pajak lewat dermaga | Barang disita |
+| 5 Pembegal | Mencegat kiriman di jalan luar kota | Luka, sidang |
+| 6 Kepala Gerombolan | Membagi tugas, hasil, dan suap | Pengkhianatan anggota |
 
-| Bakat | Kegunaan setelah perubahan |
+- Ukurannya **Kepercayaan** dan **Buron**. Buron naik setiap kali terlihat dan turun bila bersembunyi.
+- Pekerjaan malam bisa dijalani sambil punya pekerjaan siang, dengan risiko ketahuan majikan.
+- Semua tindakan meninggalkan kemungkinan bukti yang dipakai dalam sidang (Tahap 4).
+
+## 9. Hari kerja
+
+- Berangkat otomatis pagi hari, bekerja 06.30-17.00. Mangkir dua kali berturut-turut berarti dipecat.
+- Cara kerja: **Rajin** (hasil), **Teliti** (sedikit cacat), **Belajar** (keahlian).
+- Kejadian singkat memberi pilihan. **Lewati sampai pulang** mempercepat waktu.
+- Malam bebas: memikul muatan di dermaga memberi uang, berada di pasar menaikkan nama baik.
+
+## 10. Bakat
+
+| Bakat | Kegunaan |
 |---|---|
-| Raga | Bahan yang dikumpulkan Buruh, kecepatan jalan, muatan pikulan |
+| Raga | Bahan yang dikumpulkan, kecepatan jalan, muatan kuli, upah memikul |
 | Cekatan | Kecepatan mengolah, lebih sedikit cacat |
-| Nalar | Keahlian bertambah lebih cepat, menilai pelamar |
-| Tutur | Peluang diterima, tawar upah, kesetiaan pekerja |
-| Niaga | Harga beli dan jual |
+| Nalar | Keahlian bertambah lebih cepat |
+| Tutur | Gaji lebih baik, pekerja lebih murah, nama baik |
+| Niaga | Biaya lapak dan harga usaha lebih rendah |
 
-## 9. Dampak pada versi sekarang
+## 11. Simpanan lama
 
-- Sawah kedua dan warung kedua tidak bisa lagi dibeli karena aturan satu usaha per bidang.
-- Simpanan lama tidak cocok dengan awal baru. Pemain diberi tahu dan bisa mengunduhnya sebelum mulai baru.
-- Warga yang bekerja di kota mendapat majikan dan jenjang yang sama dengan pemain.
+Simpanan sebelum Tahap 2A tidak bisa dilanjutkan. Berkasnya disimpan dan bisa diunduh di layar awal.

@@ -5,35 +5,36 @@ import { test } from 'node:test';
 import { parse } from '../js/save/store.js';
 import * as S from '../js/sim/sim.js';
 
+const skip = (s, minutes) => { for (let i = 0; i < minutes; i++) { S.tick(s); if (s.event !== null) S.command(s, 'answer', { option: 1 }); } };
 function midGame() {
   const s = S.newGame({ seed: 5 });
-  S.command(s, 'build', { lot: 'kavlingPasar' });
-  for (const b of s.buildings) S.command(s, 'hire', { id: b.id, person: S.candidates(s)[0].id });
-  for (let i = 0; i < 1500; i++) S.tick(s);
+  s.money = 2000;
+  const { id } = S.command(s, 'buyShop', { lot: 'lahanJamu' });
+  for (const tier of [1, 2, 4]) S.command(s, 'hire', { id, tier, person: S.applicants(s, S.shopById(s, id), tier)[0].id });
+  S.command(s, 'apply', { field: 'besi' });
+  skip(s, 1500);
   return s;
 }
 
 test('simpanan di tengah hari berlanjut persis sama', () => {
   const a = midGame(), b = parse(JSON.stringify(a));
   assert.deepEqual(a, b);
-  for (let i = 0; i < 1500; i++) { S.tick(a); S.tick(b); }
+  skip(a, 1500);
+  skip(b, 1500);
   assert.deepEqual(a, b);
 });
 
-test('simpanan lama tanpa tingkat kesulitan dibuka sebagai Sedang', () => {
-  const s = midGame();
-  delete s.difficulty;
-  assert.equal(parse(JSON.stringify(s)).difficulty, 'sedang');
-});
-
-test('simpanan rusak ditolak', () => {
+test('simpanan rusak atau dari aturan lama ditolak', () => {
   assert.throws(() => parse('bukan json'));
   assert.throws(() => parse('null'));
+  assert.throws(() => parse('{"version":1}'), /jenjang karier/);
   assert.throws(() => parse('{"version":99}'));
+  const mine = (s) => s.shops.find((b) => !b.owner);
   const breakIt = [
-    (s) => { s.money = 'banyak'; }, (s) => { s.player.node = 'antah'; }, (s) => { s.people[0].home = 999; },
-    (s) => { s.buildings[0].type = 'istana'; }, (s) => { s.buildings[0].stock.emas = 5; }, (s) => { s.people[1].job = 12345; },
-    (s) => { delete s.market.beras; }, (s) => { s.news = 77; }, (s) => { s.log = [null]; }, (s) => { s.difficulty = 'toString'; },
+    (s) => { s.money = 'banyak'; }, (s) => { s.player.node = 'antah'; }, (s) => { s.people[0].home = 999; }, (s) => { mine(s).field = 'istana'; },
+    (s) => { mine(s).stock.emas = 5; }, (s) => { s.people[1].job = { shop: 9999, tier: 1 }; }, (s) => { delete s.market.beras; }, (s) => { s.news = 77; },
+    (s) => { s.log = [null]; }, (s) => { s.difficulty = 'toString'; }, (s) => { s.player.know.tani = [1]; }, (s) => { s.player.job.tier = 9; },
+    (s) => { s.event = 55; }, (s) => { s.shops.shift(); }, (s) => { mine(s).work[1] = { recipe: 'emas', done: 0 }; }, (s) => { s.people[2].exp = 500; },
   ];
   for (const f of breakIt) { const s = midGame(); f(s); assert.throws(() => parse(JSON.stringify(s)), f.toString()); }
 });

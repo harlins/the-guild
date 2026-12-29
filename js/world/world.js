@@ -1,7 +1,9 @@
 // Adegan three.js: kamera, cahaya siang-malam, pemilihan objek, dan label.
 import * as THREE from 'three';
 import { MapControls } from 'three/addons/controls/MapControls.js';
+import { FIELDS } from '../data/careers.js';
 import { LOTS, PLACES, nearestNode, warp } from '../sim/map.js';
+import { shopName } from '../sim/sim.js';
 import { createPeople } from './people.js';
 import { createTown } from './town.js';
 
@@ -79,11 +81,11 @@ export function createWorld(canvas, labelLayer, { onLot, onWalk, onPlace }) {
   };
   for (const [id, p] of Object.entries(PLACES)) {
     const [x, z] = warp(p.x, p.z);
-    addLabel(x, z, id === 'balai' ? 9 : id === 'rival' ? 6 : 5, 'label-place', () => onPlace(id)).el.textContent = p.name;
+    addLabel(x, z, { balai: 9, tambang: 8, hutan: 8 }[id] ?? 5, 'label-place', () => onPlace(id)).el.textContent = p.name;
   }
   const lotLabels = Object.keys(LOTS).map((id) => {
     const slot = town.lots.get(id);
-    return { id, ...addLabel(slot.x, slot.z, LOTS[id].kind === 'sawah' ? 5 : 6.5, 'label-lot', () => onLot(id)) };
+    return { id, ...addLabel(slot.x, slot.z, LOTS[id].field === 'tani' ? 5 : 6.5, LOTS[id].owner ? 'label-place' : 'label-lot', () => onLot(id)) };
   });
 
   const point = new THREE.Vector3();
@@ -113,7 +115,7 @@ export function createWorld(canvas, labelLayer, { onLot, onWalk, onPlace }) {
       camera.position.add(move);
       controls.target.add(move);
     }
-    const t = controls.target, x = THREE.MathUtils.clamp(t.x, -75, 75), z = THREE.MathUtils.clamp(t.z, -72, 72);
+    const t = controls.target, x = THREE.MathUtils.clamp(t.x, -85, 85), z = THREE.MathUtils.clamp(t.z, -72, 84);
     camera.position.x += x - t.x;
     camera.position.z += z - t.z;
     t.set(x, 0, z);
@@ -143,16 +145,16 @@ export function createWorld(canvas, labelLayer, { onLot, onWalk, onPlace }) {
       hemi.intensity = look.ambient;
       const day = Math.min(1, Math.max(0, (minute - 300) / 800)), angle = 0.35 + day * 2.45;
       sun.position.set(Math.cos(angle) * 110, 35 + Math.sin(angle) * 95, 60);
-      town.syncLots(state.buildings);
+      town.syncLots(state.shops);
       town.animate(time, minute > 1050 || minute < 350 ? 1 : 0);
       people.sync(state, extra, dt, time);
-      const key = state.buildings.map((q) => q.lot + q.level).join() + selected;
+      const key = state.shops.map((q) => q.lot + q.level).join() + selected;
       if (key !== lotKey) {
         lotKey = key;
         for (const l of lotLabels) {
-          const own = state.buildings.find((q) => q.lot === l.id);
-          l.el.textContent = own ? (own.type === 'sawah' ? ['Sawah', 'Lumbung'] : ['Warung', 'Kedai'])[own.level - 1] : 'Kavling kosong';
-          l.el.classList.toggle('own', Boolean(own));
+          const shop = state.shops.find((q) => q.lot === l.id);
+          l.el.textContent = shop ? shopName(shop) : `Kavling ${FIELDS[LOTS[l.id].field].name}`;
+          l.el.classList.toggle('own', Boolean(shop && !shop.owner));
           l.el.classList.toggle('selected', selected === l.id);
         }
       }

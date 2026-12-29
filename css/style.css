@@ -29,15 +29,16 @@ small { display: block; color: var(--redup); font-size: .82rem; font-weight: 400
 .sr { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 
 #top { position: fixed; inset: 0 0 auto; display: flex; align-items: center; gap: 1.4rem; padding: .5rem 1rem; padding-top: max(.5rem, env(safe-area-inset-top)); background: var(--nila); }
-#me { background: none; text-align: left; padding: .1rem .3rem; margin-right: auto; min-width: 0; }
+#me { background: none; text-align: left; padding: .1rem .3rem; margin-right: auto; min-width: 0; overflow: hidden; }
 #me strong { display: block; font-size: 1.1rem; }
-#me span { color: var(--redup); font-size: .88rem; }
-#top dl { display: flex; gap: 1.4rem; }
+#me span { display: block; color: var(--redup); font-size: .88rem; }
+#me strong, #me span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#top dl { display: flex; gap: 1.4rem; white-space: nowrap; }
 #top dt { font-size: .8rem; color: var(--redup); }
 #top dd, #clock { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #money.debt { color: var(--rugi); }
 #time { display: grid; } #menu { white-space: nowrap; }
-#date { font-size: .8rem; color: var(--redup); }
+#date { white-space: nowrap; font-size: .8rem; color: var(--redup); }
 #speed, .segmented { display: flex; gap: 2px; }
 #speed button, .segmented button { border-radius: 0; background: var(--nila-2); }
 #speed button:first-child, .segmented button:first-child { border-radius: 6px 0 0 6px; }
@@ -95,6 +96,14 @@ form h3 span { font-weight: 400; color: var(--redup); font-size: .9rem; margin-l
 figure svg { width: 100%; display: block; } figcaption { color: var(--redup); font-size: .88rem; }
 svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { stroke: var(--redup); }
 
+.field { display: grid; gap: .3rem; padding-bottom: .5rem; }
+.field-head { display: flex; justify-content: space-between; align-items: center; gap: .6rem; }
+.ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.ladder small { font-size: .68rem; text-align: center; }
+.ladder .now-tier small { color: var(--teks); font-weight: 700; }
+.recipe { display: flex; align-items: start; margin-top: .5rem; }
+.recipe input { margin-top: .2rem; flex: none; }
+#panel h3 .muted { font-weight: 400; }
 #toast { position: fixed; left: 50%; bottom: 1.5rem; translate: -50% 1rem; background: var(--teks); color: var(--nila); border-radius: 8px; padding: .6rem 1rem; max-width: calc(100vw - 2rem); opacity: 0; pointer-events: none; transition: opacity .15s, translate .15s; }
 #toast.show { opacity: 1; translate: -50% 0; }
 #update { position: fixed; left: 50%; top: 5.2rem; translate: -50% 0; display: flex; align-items: center; gap: .8rem; background: var(--teks); color: var(--nila); border-radius: 8px; padding: .5rem .6rem .5rem 1rem; width: max-content; max-width: calc(100vw - 1.6rem); }
@@ -102,7 +111,7 @@ svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { s
 
 @media (max-width: 860px) {
   #top { flex-wrap: wrap; gap: .4rem .9rem; padding-inline: .7rem; }
-  #me { flex: 1 0 55%; } #top dl { gap: .9rem; } #speed { margin-left: auto; } #speed button { padding-inline: .6rem; } #menu { order: -1; } #me { order: -2; }
+  #me { flex: 1 1 40%; } #top dl { gap: .9rem; } #speed { margin-left: auto; } #speed button { padding-inline: .6rem; } #menu, #career { order: -1; padding-inline: .6rem; } #me { order: -2; }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56dvh; border-radius: 14px 14px 0 0; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   #side { width: auto; right: .8rem; }
   body:has(#panel:not([hidden])) #side { display: none; }
