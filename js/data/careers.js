@@ -9,12 +9,24 @@ export const TIERS = [
 ];
 export const CRAFT_TIERS = 5;
 
-// `site`: tempat Buruh mengumpulkan bahan; null berarti di lahan usaha itu sendiri.
+// `capital`: modal kerja yang dianjurkan di luar harga usaha. `site`: tempat Buruh mengumpulkan bahan; null berarti di lahan usaha itu sendiri.
 export const FIELDS = {
-  tani: { name: 'Tani', cost: 480, site: null, shops: ['Sawah', 'Lumbung'], about: 'Padi, kelapa, dan olahannya.' },
-  kuliner: { name: 'Kuliner', cost: 620, site: 'hutan', shops: ['Warung', 'Kedai'], about: 'Memasak dan melayani warga yang lapar.' },
-  jamu: { name: 'Jamu', cost: 760, site: 'lereng', shops: ['Rumah Jamu', 'Balai Jamu'], about: 'Meramu tanaman dari lereng gunung.' },
-  besi: { name: 'Pandai Besi', cost: 900, site: 'tambang', shops: ['Bengkel', 'Bengkel Keris'], about: 'Dari bijih tambang sampai keris.' },
+  tani: { name: 'Tani', cost: 480, capital: 150, site: null, shops: ['Sawah', 'Lumbung'], about: 'Padi, kelapa, dan olahannya.' },
+  kuliner: { name: 'Kuliner', cost: 620, capital: 400, site: 'hutan', shops: ['Warung', 'Kedai'], about: 'Memasak dan melayani warga yang lapar.' },
+  jamu: { name: 'Jamu', cost: 760, capital: 450, site: 'lereng', shops: ['Rumah Jamu', 'Balai Jamu'], about: 'Meramu tanaman dari lereng gunung.' },
+  besi: { name: 'Pandai Besi', cost: 900, capital: 400, site: 'tambang', shops: ['Bengkel', 'Bengkel Keris'], about: 'Dari bijih tambang sampai keris.' },
+  dagang: { name: 'Saudagar', cost: 1000, capital: 1000, site: 'dermaga', shops: ['Gudang', 'Gudang Besar'], about: 'Membeli murah, menjual mahal, dan berlayar ke bandar lain.',
+    titles: ['Kuli Angkut', 'Penjaja', 'Juru Timbang', 'Juru Tawar', 'Nakhoda'] },
+};
+/** Nama jenjang; sebagian bidang punya sebutan sendiri. */
+export const tierName = (field, tier) => FIELDS[field].titles?.[tier - 1] ?? TIERS[tier - 1].name;
+
+// Tujuan pelayaran. `price`: harga jual peti dibanding harga dasar; `wind`: musim dengan angin searah;
+// `delay`/`against`: peluang terlambat satu ronde dengan angin searah dan melawan angin; `loss`: peluang muatan rusak.
+export const PORTS = {
+  muara: { name: 'Muara Kencana', rounds: 1, price: 1, wind: null, delay: 0.05, against: 0.05, loss: 0 },
+  karang: { name: 'Karang Wangi', rounds: 2, price: 1.18, wind: 'musim kemarau', delay: 0.1, against: 0.5, loss: 0.05 },
+  seroja: { name: 'Pulau Seroja', rounds: 3, price: 1.4, wind: 'musim hujan', delay: 0.1, against: 0.5, loss: 0.15 },
 };
 // Jumlah tempat kerja per jenjang 1-5 untuk setiap tingkat bangunan.
 export const SLOTS = [[2, 1, 1, 1, 1], [3, 2, 2, 2, 1]];

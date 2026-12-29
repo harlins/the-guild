@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EVENTS, FIELDS, TIERS } from '../js/data/careers.js';
+import { EVENTS, FIELDS, PORTS, TIERS } from '../js/data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, RECIPES } from '../js/data/goods.js';
 import { LOTS, NODES, PLACES, findPath, pathLength } from '../js/sim/map.js';
 import { buy, price, sell } from '../js/sim/market.js';
@@ -18,7 +18,7 @@ function day(s) {
 }
 const run = (s, type, args) => { const r = S.command(s, type, args); assert.ok(r.ok, r.reason); return r; };
 const lotOf = (field) => Object.keys(LOTS).find((l) => LOTS[l].field === field && !LOTS[l].owner);
-function owner(field = 'tani', { seed = 7, money = 2500, difficulty = 'sedang', crew = [1, 2, 3, 4, 5] } = {}) {
+function owner(field = 'tani', { seed = 7, money = 3000, difficulty = 'sedang', crew = [1, 2, 3, 4, 5] } = {}) {
   const s = S.newGame({ seed, difficulty });
   s.money = money;
   const { id } = run(s, 'buyShop', { lot: lotOf(field) }), b = S.shopById(s, id);
@@ -85,7 +85,7 @@ for (const field of Object.keys(FIELDS)) {
     assert.equal(s.money, 20);
     assert.equal(S.command(s, 'buyShop', { lot: lotOf(field) }).ok, false);
     let best = 0;
-    for (let i = 0; i < 18 && !S.ownShops(s).length; i++) {
+    for (let i = 0; i < 22 && !S.ownShops(s).length; i++) {
       S.command(s, 'apply', { field });
       assert.ok(s.player.job.tier >= best);
       best = s.player.job.tier;
@@ -127,8 +127,91 @@ for (const field of Object.keys(FIELDS)) {
   });
 }
 
-test('laporan cocok dengan perubahan kas', () => {
+function trader(route, options) {
+  const { s, b } = owner('dagang', { money: 5000, ...options });
+  run(s, 'setRoute', { id: b.id, port: route });
+  return { s, b };
+}
+
+test('peti dibayar 40% di muka dan sisanya saat kapal kembali', () => {
+  const { s, b } = trader('muara', { crew: [5] });
+  b.stock.petiRempah = 2;
+  b.off = S.recipesOf('dagang');
+  const first = day(s), [ship] = b.ships;
+  assert.equal(ship.count, 2);
+  assert.equal(b.stock.petiRempah, 0);
+  assert.equal(first.ledger.dagang, Math.round((ship.value / 0.6) * 0.4));
+  ship.risk = 0;
+  assert.equal(day(s).ledger.dagang, ship.value);
+  assert.equal(b.ships.length, 0);
+});
+
+test('kapal melawan angin bisa terlambat, tetapi hanya sekali', () => {
+  const { s, b } = trader('karang', { crew: [5] });
+  b.stock.petiRempah = 1;
+  b.off = S.recipesOf('dagang');
+  day(s);
+  const [ship] = b.ships;
+  assert.equal(ship.risk, PORTS.karang.against); // ronde 1 musim hujan
+  ship.risk = 1;
+  for (let i = 0; i < PORTS.karang.rounds; i++) day(s);
+  assert.ok(ship.late && b.ships.includes(ship));
+  day(s);
+  assert.equal(b.ships.includes(ship), false);
+});
+
+test('pelayaran jauh dialihkan saat kas tidak cukup, dan bisa ditahan', () => {
+  const { s, b } = trader('seroja');
+  b.stock.petiRempah = 1;
+  s.money = 700;
+  day(s);
+  assert.equal(b.ships[0].port, 'muara');
+  run(s, 'setRoute', { id: b.id, port: 'tahan' });
+  const { length } = b.ships;
+  b.stock.petiRempah = 3;
+  day(s);
+  assert.ok(b.ships.length <= length && b.stock.petiRempah >= 3);
+});
+
+test('timbunan dibeli saat murah dan dilepas saat mahal', () => {
+  const { s, b } = trader('tahan', { crew: [] });
+  run(s, 'toggleHoard', { id: b.id, good: 'besi' });
+  const upTo = (minute) => { while (s.minute < minute) S.tick(s); };
+  s.market.besi = GOODS.besi.market * 1.6;
+  upTo(700);
+  const held = b.stock.besi;
+  assert.ok(held >= 3, `${held}`);
+  s.market.besi = GOODS.besi.market;
+  s.ledger.pasar = 0;
+  upTo(760);
+  assert.ok(b.stock.besi >= held, 'harga biasa: tetap disimpan');
+  s.market.besi = GOODS.besi.market * 0.6;
+  upTo(1000);
+  assert.ok(b.stock.besi < held && s.ledger.pasar > 0);
+  for (const g of ['lada', 'pala', 'garam']) run(s, 'toggleHoard', { id: b.id, good: g });
+  assert.equal(S.command(s, 'toggleHoard', { id: b.id, good: 'padi' }).ok, false);
+});
+
+test('pesanan borongan dibayar sekaligus; yang terlambat menurunkan nama baik', () => {
   const { s, b } = owner('kuliner');
+  const order = { shop: b.id, good: 'nasi', qty: 6, done: 0, pay: 118, due: 1, taken: false };
+  s.orders = [{ ...order }];
+  b.stock.nasi = 2;
+  run(s, 'takeOrder', { id: b.id });
+  assert.equal(s.orders[0].done, 2);
+  assert.equal(b.stock.nasi, 0);
+  const r = day(s);
+  assert.equal(r.ledger.pesanan, 118);
+  s.orders = [{ ...order, qty: 500, due: s.round, taken: true }];
+  const { fame } = s, late = day(s);
+  assert.ok(s.fame < fame && late.notes.some((n) => n.includes('terlambat')));
+  s.orders = [{ ...order, due: 99 }];
+  day(s);
+  assert.ok(!s.orders.some((o) => o.due === 99), 'tawaran yang diabaikan hilang');
+});
+
+for (const field of ['kuliner', 'dagang']) test(`laporan ${field} cocok dengan perubahan kas`, () => {
+  const { s, b } = owner(field, { money: 5000 });
   day(s);
   for (let i = 0; i < 5; i++) {
     const before = s.money;
@@ -207,9 +290,9 @@ test('tingkat kesulitan mengurutkan hasil dan bisa diganti', () => {
 });
 
 for (const seed of [1, 2, 3]) {
-  test(`empat usaha selama 40 ronde tetap waras (seed ${seed})`, () => {
+  test(`semua usaha selama 40 ronde tetap waras (seed ${seed})`, () => {
     const s = S.newGame({ seed });
-    s.money = 6000;
+    s.money = 9000;
     for (const field of Object.keys(FIELDS)) {
       const { id } = run(s, 'buyShop', { lot: lotOf(field) });
       for (let tier = 1; tier <= 5; tier++) { const [p] = S.applicants(s, S.shopById(s, id), tier); if (p) run(s, 'hire', { id, tier, person: p.id }); }

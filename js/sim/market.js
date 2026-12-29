@@ -22,10 +22,10 @@ export function flow(state, hours = 1) {
   }
 }
 
-/** Menjual satu per satu supaya jumlah besar menekan harga. Mengembalikan pendapatan bersih. */
-export function sell(state, good, qty) {
+/** Menjual satu per satu supaya jumlah besar menekan harga, berhenti di bawah `floor`. Mengembalikan pendapatan bersih. */
+export function sell(state, good, qty, floor = 0) {
   let total = 0;
-  for (let i = 0; i < qty; i++) { total += price(state, good); state.market[good]++; }
+  for (let i = 0; i < qty && price(state, good) >= floor; i++) { total += price(state, good); state.market[good]++; }
   return Math.round(total * (1 - fee(state)));
 }
 

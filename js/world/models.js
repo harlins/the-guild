@@ -156,6 +156,19 @@ export function herbHouse(k, level) {
   for (let i = 0; i < 5; i++) k.box(0.3, 0.6, 0.3, i % 2 ? C.daun : C.kunyit, w / 2 + 1, 0.8, -1.1 + i * 0.55);
 }
 
+/** Gudang saudagar: dinding papan, pintu lebar, atap pelana, serta tumpukan peti dan karung. */
+export function warehouse(k, level) {
+  const w = level > 1 ? 9 : 7.4, h = level > 1 ? 3.4 : 2.7;
+  k.box(w, 0.35, 5.6, C.batu);
+  k.box(w - 0.6, h, 4.2, C.jati, 0, 0.35, -0.5);
+  k.box(2.4, 2.1, 0.12, C.jatiTua, 0, 0.35, 1.65);
+  k.box(2.7, 0.18, 0.2, C.kunyit, 0, 2.5, 1.68);
+  k.gable(w + 0.8, 6, level > 1 ? 2.4 : 2, level > 1 ? C.gentengTua : C.genteng, C.jati, h + 0.35);
+  for (const [x, y, z] of [[-2.9, 0.35, 2.2], [-2, 0.35, 2.3], [-2.5, 1.1, 2.2]]) k.box(0.8, 0.75, 0.8, C.bambu, x, y, z);
+  for (const [x, z] of [[2, 2.2], [2.8, 2], [2.5, 2.6]]) k.shape('ball', 0.95, 0.8, 0.85, C.plester, x, 0.7, z);
+  if (level > 1) k.post(0.07, 3.4, C.jatiTua, w / 2 + 0.4, 0, 2.6).box(0.05, 0.9, 1.3, C.merah, w / 2 + 0.4, 2.4, 2);
+}
+
 export function mine(k) {
   k.box(16, 0.1, 15, 0x9a8f7c);
   for (const [x, z, s, h] of [[-4.5, -5, 8, 7], [3.5, -5.5, 9, 8.5], [0, -8, 11, 10.5], [-7.5, -1, 4.5, 3.4], [7.5, -1.5, 4.5, 3.8]]) k.shape('ball', s, h, s * 0.9, h > 7 ? 0x7d766c : 0x8b8377, x, h * 0.22, z);

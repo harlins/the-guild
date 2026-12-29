@@ -1,8 +1,8 @@
 // Simpanan lokal di IndexedDB, plus ekspor/impor berkas JSON.
-import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, SLOTS, TIERS } from '../data/careers.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, PORTS, SLOTS, TIERS } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
 import { HOUSES, LOTS, NODES, PLACES } from '../sim/map.js';
-import { ATTRS, SAVE_VERSION } from '../sim/sim.js';
+import { ATTRS, SAVE_VERSION, upgradeSave } from '../sim/sim.js';
 
 const open = () => new Promise((resolve, reject) => {
   const req = indexedDB.open('wangsa-bandar', 1);
@@ -27,7 +27,7 @@ export const load = async () => {
   if (!text) return null;
   let version;
   try { ({ version } = JSON.parse(text)); } catch { /* parse() di bawah memberi pesan yang jelas */ }
-  if (version < SAVE_VERSION) {
+  if (version < 2) {
     await run('readwrite', (s) => { s.put(text, 'lama'); return s.delete('utama'); });
     return null;
   }
@@ -39,7 +39,8 @@ export const loadOld = () => run('readonly', (s) => s.get('lama'));
 export function parse(text) {
   let s;
   try { s = JSON.parse(text); } catch { throw new Error('Berkas ini bukan simpanan Wangsa Bandar.'); }
-  if (s?.version < SAVE_VERSION) throw new Error('Simpanan ini dari versi sebelum ada jenjang karier dan tidak bisa dilanjutkan.');
+  if (s?.version < 2) throw new Error('Simpanan ini dari versi sebelum ada jenjang karier dan tidak bisa dilanjutkan.');
+  if (s?.version === 2) { try { upgradeSave(s); } catch { throw new Error('Isi simpanan rusak.'); } }
   if (s?.version !== SAVE_VERSION) throw new Error('Versi simpanan tidak didukung.');
   const num = Number.isFinite, str = (v) => typeof v === 'string' && v.length <= 80;
   const need = (ok) => { if (!ok) throw new Error('Isi simpanan rusak.'); };
@@ -74,6 +75,12 @@ export function parse(text) {
       need(b.porter.trip.kind === 'pasar' || s.shops.some((o) => o.id === b.porter.trip.from));
     }
   }
+  for (const b of s.shops) {
+    need(Array.isArray(b.hoard) && b.hoard.length <= 4 && b.hoard.every((g) => MARKET_GOODS.includes(g)) && (b.route === 'tahan' || has(PORTS, b.route)));
+    need(Array.isArray(b.ships) && b.ships.every((v) => v && has(PORTS, v.port) && [v.count, v.value, v.due, v.risk].every(count) && typeof v.late === 'boolean'));
+  }
+  need(Array.isArray(s.orders) && s.orders.every((o) => o && s.shops.some((b) => b.id === o.shop && !b.owner) && has(GOODS, o.good)
+    && [o.qty, o.done, o.pay, o.due].every(count) && o.done < o.qty && typeof o.taken === 'boolean'));
   need(new Set(s.shops.map((b) => b.lot)).size === s.shops.length && Object.entries(LOTS).every(([id, l]) => !l.owner || s.shops.some((b) => b.lot === id)));
   const job = (j, max) => need(j === null || (j && s.shops.some((b) => b.id === j.shop) && tier(j.tier, max)));
   for (const p of s.people) {

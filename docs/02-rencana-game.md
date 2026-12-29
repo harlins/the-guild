@@ -124,12 +124,15 @@ di ponsel menengah dengan 150 warga terlihat, unduhan awal di bawah 5 MB, dan dr
 | 0. Fondasi | Halaman, three.js lokal, kamera, waktu, tes, deploy Pages | Adegan tampil di URL publik tanpa error |
 | 1. Irisan bermain | Kota kecil, 1 tokoh, sawah + warung, pasar, pekerja, simpan/muat | Bisa untung/rugi 5 ronde |
 | 2A. Karier | Mulai miskin, lowongan, 6 jenjang, keahlian, tempat bahan, bidang Tani, Kuliner, Jamu, dan Pandai Besi, usaha sendiri dengan pekerja per jenjang | Dari 20 kepeng sampai membeli usaha pertama |
-| 2B. Pemilik | Pengelola untuk usaha sendiri, sifat pekerja, bidang Tenun, jalur Penyamun, 3 wangsa saingan | Dua usaha berjalan tanpa diurus pemain selama 20 ronde |
+| 2B-1. Saudagar | Bidang Saudagar, pelayaran, timbun barang, pesanan borongan, Lewati hari | Usaha dagang untung di semua tingkat |
+| 2B-2. Bayangan | Penyamun dan Pengawal bersamaan | Kiriman mahal layak dikawal, yang murah tidak |
+| 2B-3. Juragan | Pengelola untuk usaha sendiri, sifat pekerja, 3 wangsa saingan | Dua usaha berjalan tanpa diurus pemain selama 20 ronde |
+| 2B-4. Tenun | Bidang Tenun: benang, lurik, batik | Setara dengan bidang lain dalam simulasi |
 | 3. Wangsa | Relasi, menikah, anak, pendidikan, waris | Permainan lanjut ke generasi kedua |
 | 4. Kuasa | Derajat, jabatan, pemilihan, bukti, sidang, intrik | Bisa menang lewat dagang atau politik |
 | 5. Laut dan poles | Kapal, muson, acara, tutorial, audio, ponsel, keseimbangan | Pemain baru paham tanpa bantuan |
 
-**Status:** Tahap 0, 1, dan 2A selesai. Game terbit di GitHub Pages, termasuk sebagai PWA. Atribut Siasat
+**Status:** Tahap 0, 1, 2A, dan 2B-1 selesai. Game terbit di GitHub Pages, termasuk sebagai PWA. Atribut Siasat
 dan batas usia dengan ahli waris menyusul bersama tahap yang memakainya.
 
 **MVP = Tahap 0-3.** Multipemain, kampanye, interior bangunan, dan pertempuran taktis di luar cakupan.

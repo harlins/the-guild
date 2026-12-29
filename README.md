@@ -5,11 +5,11 @@ fictional port city on the north coast of Java around 1450. Plain HTML, CSS and 
 build step. The game itself is in Indonesian.
 
 You start at 16 with a few coins and no property. Take a job as a day labourer in farming, food, herbal
-medicine or smithing, work up through six tiers, then buy a shop and staff it. Skill decides how much you
+medicine, smithing or trade, work up through six tiers, then buy a shop and staff it. Skill decides how much you
 produce and how much is ruined.
 
-**Status:** stages 0, 1 and 2A of the [game plan](docs/02-rencana-game.md) are playable. Managers for your
-own shops, marriage, heirs, rival dynasties, offices, crime and sea trade are not built yet.
+**Status:** stages 0, 1, 2A and 2B-1 of the [game plan](docs/02-rencana-game.md) are playable. Managers for your
+own shops, marriage, heirs, rival dynasties, offices, crime and guards are not built yet.
 
 **Play:** <https://harlins.github.io/wangsa-bandar/>
 
@@ -38,7 +38,7 @@ Open <http://localhost:8080>. A web server is required because browsers block Ja
 | Drag / right-drag / wheel | Move, rotate, zoom the camera |
 | WASD or arrow keys | Move the camera |
 | Space, 1, 2, 3 | Pause, speed 1x, 2x, 4x |
-| K, F, Esc | Career panel, centre on your character, close panel or open menu |
+| K, L, F, Esc | Career panel, skip to end of day, centre on your character, close panel or open menu |
 
 ## Tests
 
