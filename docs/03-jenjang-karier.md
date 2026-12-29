@@ -1,6 +1,6 @@
 # Jenjang karier
 
-Aturan yang berlaku sampai Tahap 2B-1, ditambah rancangan tahap berikutnya (ditandai **Nanti**). Angka
+Aturan yang berlaku sampai Tahap 2B-2, ditambah rancangan tahap berikutnya (ditandai **Nanti**). Angka
 berasal dari simulasi tingkat Sedang dan masih bisa disetel.
 
 ## 1. Alur
@@ -37,6 +37,7 @@ Lama belajar adalah perkiraan dasar; bakat Nalar dan cara kerja mengubahnya. **N
 | Hutan | Kuliner | Kayu |
 | Lereng gunung | Jamu | Kunyit, kencur, madu, akar wangi |
 | Tambang besi | Pandai Besi | Bijih besi, batu pamor |
+| Pasar | Pengawal | Tidak ada; Peronda dibayar per tugas |
 | Dermaga | Saudagar | Garam, lada, pala (dibeli murah dari kapal) |
 
 Buruh berjalan ke tempat itu setiap pagi. **Nanti:** persediaan di tiap tempat menipis dan pulih,
@@ -116,46 +117,56 @@ sudah jadi dibayar murah dan nama baik turun. Tawaran boleh diabaikan.
 
 "Dikuasai" berarti keahlian Ahli penuh.
 
-## 10. Jenjang Penyamun (Nanti)
+## 10. Penyamun
 
-Penyamun tidak melamar dan tidak digaji. Ia diajak, mendapat **bagian hasil**, dan naik karena
-**kepercayaan gerombolan**, bukan karena jam kerja.
+Bergabung di **Rawa Kelam**. Penyamun tidak melamar dan tidak digaji: ia mendapat bagian hasil dan naik
+karena kepercayaan gerombolan. Pekerjaannya malam hari, jadi bisa dijalani bersama pekerjaan siang.
 
-| Jenjang | Tugas | Risiko utama |
-|---|---|---|
-| 1 Pengintai | Mengamati rute kuli dan jadwal penjaga | Diusir |
-| 2 Pencopet | Mengambil uang kecil di pasar | Denda, nama baik turun |
-| 3 Penyusup | Masuk gudang dan mencari rahasia | Bukti tertinggal |
-| 4 Penyelundup | Membawa barang tanpa pajak lewat dermaga | Barang disita |
-| 5 Pembegal | Mencegat kiriman di jalan luar kota | Luka, sidang |
-| 6 Kepala Gerombolan | Membagi tugas, hasil, dan suap | Pengkhianatan anggota |
+| Jenjang | Pekerjaan malam | Hasil | Denda |
+|---|---|---|---|
+| 1 Pengintai | Mengamati rute kuli | 6-12 | 15 |
+| 2 Pencopet | Mencopet di pasar | 16-34 | 25 |
+| 3 Penyusup | Menyusup ke gudang | 45-85 | 45 |
+| 4 Penyelundup | Menyelundupkan barang lewat dermaga | 85-150 | 80 |
+| 5 Pembegal | Mencegat kiriman di jalan hutan | 140-250 | 130 |
+| 6 Kepala Gerombolan | Membagi tugas dan hasil | 50-80 + 2x kekuatan gerombolan | 200 |
 
-- Ukurannya **Kepercayaan** dan **Buron**. Buron naik setiap kali terlihat dan turun bila bersembunyi.
-- Pekerjaan malam bisa dijalani sambil punya pekerjaan siang, dengan risiko ketahuan majikan.
-- Semua tindakan meninggalkan kemungkinan bukti yang dipakai dalam sidang (Tahap 4).
+- Berangkat sendiri pukul 17.00; hasil diputuskan pukul 20.30. Pilihan malam: bertugas, sembunyi, libur.
+- **Buron** (0-100) naik setiap bertugas dan menurunkan peluang berhasil. Turun 6 per ronde, 25 lagi bila
+  bersembunyi, atau 40 dengan menyuap penjaga.
+- Tertangkap: denda, nama baik -5, kepercayaan -15, dan bisa dipecat majikan.
+- Usaha anggota lebih jarang dirampok; usaha Kepala Gerombolan tidak diganggu.
+- **Nanti:** bukti dipakai dalam sidang (Tahap 4), sasaran bisa dipilih, dan pengkhianatan anggota.
 
-## 11. Pengawal (Nanti, dibuat bersama Penyamun)
+## 11. Perampokan dan Pengawal
 
-Pengawal adalah lawan Penyamun: Saudagar mengirim barang, Penyamun mengincarnya, Pengawal menjaganya.
+Kiriman kuli, peti, dan gudang bisa dirampok setelah dua ronde pertama sebuah usaha. Peluangnya mengikuti
+nilai barang, tingkat kesulitan, dan **kekuatan gerombolan** (0-100) yang pulih perlahan.
 
-**Disewa:** 0-4 pengawal per kiriman, atau penjaga untuk gudang. Biayanya mengurangi laba dan menurunkan
-peluang dirampok, sehingga hanya sepadan untuk barang mahal.
+| Pengawal | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| Bahaya tersisa | 100% | 55% | 30% | 16% | 8% |
 
-**Karier dan usaha sendiri** dengan Rumah Jaga:
+Biayanya 15 kepeng per orang per ronde. Dalam simulasi, 1-2 pengawal menaikkan laba Pandai Besi, Saudagar,
+dan Jamu, tetapi hanya menambah biaya untuk Tani dan Kuliner.
+
+**Pengawal sebagai bidang** (Rumah Jaga):
 
 | Jenjang | Tugas |
 |---|---|
-| 1 Peronda | Keliling kampung pada malam hari |
-| 2 Penjaga Gudang | Mencegah pencurian di usaha klien |
-| 3 Pengawal Kiriman | Mengiringi kuli dan pedagang |
-| 4 Pelacak | Mencari bukti dan persembunyian Penyamun |
-| 5 Kepala Regu | Memimpin pengawalan besar dan penyergapan |
-| 6 Pengelola | Kontrak, orang, dan upah |
+| 1 Peronda | Ronda pasar dan kampung |
+| 2 Penjaga Gudang | Menjaga gudang klien (butuh minyak untuk obor) |
+| 3 Pengawal Kiriman | Mengiringi kiriman (butuh pisau) |
+| 4 Pelacak | Mencari bukti |
+| 5 Kepala Regu | Menyergap gerombolan dengan 2 bukti dan 1 tombak |
+| 6 Pengelola | Orang dan mutu |
 
-- Penghasilan dari kontrak dan hadiah kota. Ukurannya **Kepercayaan klien**.
-- Boleh menerima suap atau membocorkan rute; kalau ketahuan, kepercayaan hancur.
-- Bentrokan diputuskan otomatis dari jumlah, keahlian, dan perlengkapan. Pandai Besi memasok alatnya.
-- Menjadi jalur menuju jabatan Kepala Penjaga.
+- Bayaran mengikuti **kepercayaan klien**, yang naik bila tugas berhasil dan turun bila gagal.
+- Penyergapan melemahkan gerombolan di seluruh kota. Hadiahnya mengecil bila gerombolan sudah lemah.
+- Rumah Jaga dengan Pengawal Kiriman memotong biaya pengawal usaha Anda menjadi separuh.
+- Kejadian khusus: tawaran suap dan kawan yang membawa barang curian.
+- Anggota gerombolan yang bekerja di Rumah Jaga lebih mudah berhasil, tetapi pasti dipecat bila tertangkap.
+- **Nanti:** jalur menuju jabatan Kepala Penjaga.
 
 ## 12. Hari kerja
 

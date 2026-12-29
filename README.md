@@ -5,11 +5,12 @@ fictional port city on the north coast of Java around 1450. Plain HTML, CSS and 
 build step. The game itself is in Indonesian.
 
 You start at 16 with a few coins and no property. Take a job as a day labourer in farming, food, herbal
-medicine, smithing or trade, work up through six tiers, then buy a shop and staff it. Skill decides how much you
-produce and how much is ruined.
+medicine, smithing, trade or guard work, work up through six tiers, then buy a shop and staff it. Skill decides how much you
+produce and how much is ruined. At night you can also work for the outlaws of Rawa Kelam, while guards protect shipments
+from them.
 
-**Status:** stages 0, 1, 2A and 2B-1 of the [game plan](docs/02-rencana-game.md) are playable. Managers for your
-own shops, marriage, heirs, rival dynasties, offices, crime and guards are not built yet.
+**Status:** stages 0, 1, 2A, 2B-1 and 2B-2 of the [game plan](docs/02-rencana-game.md) are playable. Managers for your
+own shops, marriage, heirs, rival dynasties, trials and offices are not built yet.
 
 **Play:** <https://harlins.github.io/wangsa-bandar/>
 
@@ -17,7 +18,7 @@ The game is a PWA: after the first visit it works offline, and it can be install
 **Pasang sebagai aplikasi** on the start screen or under **Setelan**. Progress stays in the browser (IndexedDB) on that device; use
 **Setelan** to download or open a save file.
 
-Difficulty (Mudah, Sedang, Sulit) affects starting money, your pay, staff wages, taxes, the rival food stall and how much debt you can carry.
+Difficulty (Mudah, Sedang, Sulit) affects starting money, your pay, staff wages, taxes, robbery, the rival food stall and how much debt you can carry.
 It can be changed at any time under **Setelan**; starting money only applies to a new game.
 
 ## Play locally

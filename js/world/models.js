@@ -169,6 +169,39 @@ export function warehouse(k, level) {
   if (level > 1) k.post(0.07, 3.4, C.jatiTua, w / 2 + 0.4, 0, 2.6).box(0.05, 0.9, 1.3, C.merah, w / 2 + 0.4, 2.4, 2);
 }
 
+/** Rumah jaga: menara pandang, kentongan, dan rak tombak. */
+export function guardHouse(k, level) {
+  const w = level > 1 ? 7.4 : 5.8;
+  k.box(w, 0.4, 5.4, C.batu);
+  k.box(w - 1, 2.3, 3, level > 1 ? C.bata : C.jati, 0, 0.4, -0.9);
+  k.box(1.2, 1.8, 0.1, C.merah, 0, 0.4, 0.65);
+  for (const x of [-w / 2 + 0.4, w / 2 - 0.4]) k.post(0.12, 2.3, C.jatiTua, x, 0.4, 2.2);
+  k.hip(w + 1, 6.4, 1.9, w - 3, C.gentengTua, 2.7);
+  const h = level > 1 ? 6.4 : 5;
+  for (const x of [-0.8, 0.8]) for (const z of [-0.8, 0.8]) k.post(0.11, h, C.jatiTua, -w / 2 - 1.2 + x, 0, -1 + z);
+  k.box(2.1, 0.9, 2.1, C.jati, -w / 2 - 1.2, h - 1, -1);
+  k.at0(-w / 2 - 1.2, 0, -1).hip(2.9, 2.9, 1.1, 0.3, C.ijuk, h + 0.6);
+  k.at0(w / 2 + 1.2, 0, 1);
+  for (let i = 0; i < 4; i++) k.post(0.05, 2.3, C.bambu, w / 2 - 1.6 + i * 0.35, 0.4, 0.8);
+  k.post(0.06, 1.7, C.jatiTua, w / 2 - 0.2, 0.4, 2).shape('tube', 0.35, 0.9, 0.35, C.sogan, w / 2 - 0.2, 1.5, 2.2);
+}
+
+/** Rawa: genangan, pohon mati, dan pondok panggung yang tersembunyi. */
+export function swamp(k) {
+  for (const [x, z, s] of [[-6, -3, 9], [3, -6, 8], [5, 3, 6], [-4, 5, 7]]) k.shape('tube', s, 0.08, s * 0.8, 0x3d5a4c, x, 0.05, z);
+  for (const [x, z, h] of [[-9, -6, 5], [7, -8, 6], [8, 5, 4.4], [-8, 7, 5.2], [0, -9, 5.6]]) {
+    k.post(0.24, h, 0x4a4038, x, 0, z);
+    k.shape('box', 2.2, 0.14, 0.14, 0x4a4038, x + 0.7, h * 0.75, z, 0, 0.6, 0.5).shape('box', 1.7, 0.12, 0.12, 0x4a4038, x - 0.6, h * 0.6, z, 0, 0.3, -0.6);
+  }
+  for (const x of [-1.8, 1.8]) for (const z of [-4.4, -1.6]) k.post(0.13, 1.3, C.jatiTua, x, 0, z);
+  k.box(4.6, 0.2, 3.8, C.jatiTua, 0, 1.2, -3);
+  k.box(3.6, 1.8, 2.6, 0x5a4a38, 0, 1.4, -3.3);
+  k.box(0.9, 1.4, 0.1, 0x1d1a18, 0, 1.4, -1.95);
+  k.at0(0, 0, -3).hip(5.2, 4.4, 1.7, 2, C.ijuk, 3.2);
+  k.at0(0, 0, 3);
+  for (let i = 0; i < 14; i++) k.box(0.12, 1.3 + (i % 3) * 0.3, 0.12, i % 2 ? 0x6f7d3f : 0x586b3a, -8 + i * 1.25, 0, 6 + (i % 4) * 0.7);
+}
+
 export function mine(k) {
   k.box(16, 0.1, 15, 0x9a8f7c);
   for (const [x, z, s, h] of [[-4.5, -5, 8, 7], [3.5, -5.5, 9, 8.5], [0, -8, 11, 10.5], [-7.5, -1, 4.5, 3.4], [7.5, -1.5, 4.5, 3.8]]) k.shape('ball', s, h, s * 0.9, h > 7 ? 0x7d766c : 0x8b8377, x, h * 0.22, z);

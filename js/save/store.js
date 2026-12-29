@@ -1,5 +1,5 @@
 // Simpanan lokal di IndexedDB, plus ekspor/impor berkas JSON.
-import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, PORTS, SLOTS, TIERS } from '../data/careers.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, MAX_GUARDS, PORTS, SHADOW, SLOTS, TIERS } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
 import { HOUSES, LOTS, NODES, PLACES } from '../sim/map.js';
 import { ATTRS, SAVE_VERSION, upgradeSave } from '../sim/sim.js';
@@ -40,7 +40,7 @@ export function parse(text) {
   let s;
   try { s = JSON.parse(text); } catch { throw new Error('Berkas ini bukan simpanan Wangsa Bandar.'); }
   if (s?.version < 2) throw new Error('Simpanan ini dari versi sebelum ada jenjang karier dan tidak bisa dilanjutkan.');
-  if (s?.version === 2) { try { upgradeSave(s); } catch { throw new Error('Isi simpanan rusak.'); } }
+  if (s?.version === 2 || s?.version === 3) { try { upgradeSave(s); } catch { throw new Error('Isi simpanan rusak.'); } }
   if (s?.version !== SAVE_VERSION) throw new Error('Versi simpanan tidak didukung.');
   const num = Number.isFinite, str = (v) => typeof v === 'string' && v.length <= 80;
   const need = (ok) => { if (!ok) throw new Error('Isi simpanan rusak.'); };
@@ -57,7 +57,7 @@ export function parse(text) {
   need(has(DIFFICULTY, s.difficulty));
   need([s.rng, s.round, s.minute, s.money, s.fame, s.nextId, s.eventAt].every(num) && s.minute >= 0 && s.minute < 1440 && NEWS[s.news]);
   need(s.event === null || EVENTS[s.event]);
-  need([s.people, s.shops, s.log, s.history].every(Array.isArray) && s.people.length <= 80 && s.shops.length <= Object.keys(LOTS).length && s.done && typeof s.done === 'object');
+  need([s.people, s.shops, s.log, s.history].every(Array.isArray) && s.people.length <= 110 && s.shops.length <= Object.keys(LOTS).length && s.done && typeof s.done === 'object');
   map(s.market, goods, (v) => num(v) && v > 0);
   need(MARKET_GOODS.every((g) => g in s.market) && s.ledger && Object.values(s.ledger).every(num));
 
@@ -79,6 +79,11 @@ export function parse(text) {
     need(Array.isArray(b.hoard) && b.hoard.length <= 4 && b.hoard.every((g) => MARKET_GOODS.includes(g)) && (b.route === 'tahan' || has(PORTS, b.route)));
     need(Array.isArray(b.ships) && b.ships.every((v) => v && has(PORTS, v.port) && [v.count, v.value, v.due, v.risk].every(count) && typeof v.late === 'boolean'));
   }
+  need(s.shops.every((b) => Number.isInteger(b.guards) && b.guards >= 0 && b.guards <= MAX_GUARDS && percent(b.trust) && num(b.since)));
+  need(percent(s.gang) && Array.isArray(s.robbed) && s.robbed.every((t) => typeof t === 'string'));
+  const dark = s.player?.shadow;
+  need(dark && Number.isInteger(dark.rank) && dark.rank >= 0 && dark.rank <= SHADOW.length && percent(dark.trust) && percent(dark.wanted)
+    && [null, 'tugas', 'sembunyi'].includes(dark.night) && (dark.last === null || typeof dark.last?.text === 'string'));
   need(Array.isArray(s.orders) && s.orders.every((o) => o && s.shops.some((b) => b.id === o.shop && !b.owner) && has(GOODS, o.good)
     && [o.qty, o.done, o.pay, o.due].every(count) && o.done < o.qty && typeof o.taken === 'boolean'));
   need(new Set(s.shops.map((b) => b.lot)).size === s.shops.length && Object.entries(LOTS).every(([id, l]) => !l.owner || s.shops.some((b) => b.lot === id)));

@@ -132,7 +132,7 @@ di ponsel menengah dengan 150 warga terlihat, unduhan awal di bawah 5 MB, dan dr
 | 4. Kuasa | Derajat, jabatan, pemilihan, bukti, sidang, intrik | Bisa menang lewat dagang atau politik |
 | 5. Laut dan poles | Kapal, muson, acara, tutorial, audio, ponsel, keseimbangan | Pemain baru paham tanpa bantuan |
 
-**Status:** Tahap 0, 1, 2A, dan 2B-1 selesai. Game terbit di GitHub Pages, termasuk sebagai PWA. Atribut Siasat
+**Status:** Tahap 0, 1, 2A, 2B-1, dan 2B-2 selesai. Game terbit di GitHub Pages, termasuk sebagai PWA. Atribut Siasat
 dan batas usia dengan ahli waris menyusul bersama tahap yang memakainya.
 
 **MVP = Tahap 0-3.** Multipemain, kampanye, interior bangunan, dan pertempuran taktis di luar cakupan.

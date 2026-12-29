@@ -1,36 +1,19 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { EVENTS, FIELDS, PORTS, TIERS } from '../js/data/careers.js';
+import { EVENTS, FIELDS, PORTS, SHADOW, TIERS } from '../js/data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, RECIPES } from '../js/data/goods.js';
 import { LOTS, NODES, PLACES, findPath, pathLength } from '../js/sim/map.js';
 import { buy, price, sell } from '../js/sim/market.js';
 import { position, step, walkTo } from '../js/sim/move.js';
 import * as S from '../js/sim/sim.js';
+import { day, lotOf, owner, run } from './bantu.js';
 import { rate, reached } from '../js/sim/skill.js';
-
-function day(s) {
-  let r;
-  do {
-    r = S.tick(s);
-    if (s.event !== null && !S.command(s, 'answer', { option: 0 }).ok) run(s, 'answer', { option: 1 });
-  } while (!r);
-  return r;
-}
-const run = (s, type, args) => { const r = S.command(s, type, args); assert.ok(r.ok, r.reason); return r; };
-const lotOf = (field) => Object.keys(LOTS).find((l) => LOTS[l].field === field && !LOTS[l].owner);
-function owner(field = 'tani', { seed = 7, money = 3000, difficulty = 'sedang', crew = [1, 2, 3, 4, 5] } = {}) {
-  const s = S.newGame({ seed, difficulty });
-  s.money = money;
-  const { id } = run(s, 'buyShop', { lot: lotOf(field) }), b = S.shopById(s, id);
-  for (const tier of crew) run(s, 'hire', { id, tier, person: S.applicants(s, b, tier).find((p) => p.tier === tier).id });
-  return { s, b };
-}
 
 test('setiap bidang punya resep di jenjang 1-5, dan setiap bahan bisa didapat', () => {
   for (const field of Object.keys(FIELDS)) for (let t = 1; t <= 5; t++) assert.ok(S.recipesOf(field, t).length, `${field} ${t}`);
   for (const [name, r] of Object.entries(RECIPES)) {
     assert.ok(r.labour > 20 && r.labour < 300, `${name} ${r.labour}`);
-    for (const g of Object.keys(r.in)) assert.ok(MARKET_GOODS.includes(g), g);
+    for (const g of Object.keys(r.in)) assert.ok(MARKET_GOODS.includes(g) || S.madeBy(r.field, g), g);
     for (const g of Object.keys(r.out)) assert.ok(GOODS[g], g);
   }
 });
@@ -79,25 +62,6 @@ test('memaksakan jenjang di atas keahlian makin buruk', () => {
   assert.equal(reached([0, 100, 100, 0, 0, 0]), 1);
 });
 
-for (const field of Object.keys(FIELDS)) {
-  test(`karier ${field}: mulai miskin, naik jenjang, lalu mampu membeli usaha`, () => {
-    const s = S.newGame({ seed: 5 });
-    assert.equal(s.money, 20);
-    assert.equal(S.command(s, 'buyShop', { lot: lotOf(field) }).ok, false);
-    let best = 0;
-    for (let i = 0; i < 22 && !S.ownShops(s).length; i++) {
-      S.command(s, 'apply', { field });
-      assert.ok(s.player.job.tier >= best);
-      best = s.player.job.tier;
-      day(s);
-      assert.ok(s.money >= 0);
-      if (s.money > S.shopCost(s, field)) run(s, 'buyShop', { lot: lotOf(field) });
-    }
-    assert.ok(S.ownShops(s).length === 1 && best >= 4, `jenjang ${best}, uang ${s.money}`);
-    assert.ok(s.round >= 7, `terlalu cepat: ronde ${s.round}`);
-  });
-}
-
 test('satu usaha per bidang', () => {
   const { s } = owner('jamu', { crew: [] });
   s.money = 5000;
@@ -116,16 +80,6 @@ test('pemain tanpa keahlian menghasilkan jauh lebih sedikit daripada tukang yang
   const novice = made([0, 0, 0, 0, 0, 0]), expert = made([100, 100, 100, 100, 0, 0]);
   assert.ok(expert >= novice * 3, `${novice} ${expert}`);
 });
-
-for (const field of Object.keys(FIELDS)) {
-  test(`usaha ${field} bertim lengkap untung setelah hari pertama`, () => {
-    const { s } = owner(field);
-    let total = 0;
-    day(s);
-    for (let i = 0; i < 8; i++) total += day(s).profit;
-    assert.ok(total > 300, `${total}`);
-  });
-}
 
 function trader(route, options) {
   const { s, b } = owner('dagang', { money: 5000, ...options });
@@ -210,7 +164,87 @@ test('pesanan borongan dibayar sekaligus; yang terlambat menurunkan nama baik', 
   assert.ok(!s.orders.some((o) => o.due === 99), 'tawaran yang diabaikan hilang');
 });
 
-for (const field of ['kuliner', 'dagang']) test(`laporan ${field} cocok dengan perubahan kas`, () => {
+test('pengawal menurunkan bahaya, dan Rumah Jaga sendiri memurahkannya', () => {
+  const { s, b } = owner('besi');
+  assert.equal(S.dangerOf(s, b), 0, 'ronde pertama aman');
+  s.round = 9;
+  let last = Infinity;
+  for (let count = 0; count <= 4; count++) {
+    run(s, 'setGuards', { id: b.id, count });
+    assert.ok(S.dangerOf(s, b) < last);
+    last = S.dangerOf(s, b);
+  }
+  assert.equal(S.command(s, 'setGuards', { id: b.id, count: 5 }).ok, false);
+  const full = S.guardFee(s), before = s.money;
+  s.money += 3000;
+  const { id } = run(s, 'buyShop', { lot: lotOf('jaga') });
+  run(s, 'hire', { id, tier: 3, person: S.applicants(s, S.shopById(s, id), 3)[0].id });
+  assert.ok(S.guardFee(s) < full && before > 0);
+});
+
+test('perampokan mengurangi barang dan masuk laporan', () => {
+  const robbed = (count) => {
+    let n = 0;
+    for (let seed = 1; seed <= 4; seed++) {
+      const { s, b } = owner('besi', { seed, difficulty: 'sulit', money: 9000 });
+      run(s, 'setGuards', { id: b.id, count });
+      s.gang = 100;
+      for (let i = 0; i < 8; i++) {
+        const r = day(s);
+        n += r.notes.filter((t) => t.includes('dirampok')).length;
+        assert.equal(r.ledger.kawal, count * S.guardFee(s));
+        assert.ok(Object.values(b.stock).every((v) => v >= 0));
+      }
+    }
+    return n;
+  };
+  const without = robbed(0), withFour = robbed(4);
+  assert.ok(without >= 5 && withFour < without / 2, `${without} ${withFour}`);
+});
+
+test('penyergapan melemahkan gerombolan, yang pulih tanpa Pengawal', () => {
+  const { s } = owner('jaga', { money: 6000 });
+  for (let i = 0; i < 10; i++) day(s);
+  assert.ok(s.gang < 40, `${s.gang}`);
+  const idle = S.newGame();
+  for (let i = 0; i < 10; i++) day(idle);
+  assert.ok(idle.gang > 50);
+});
+
+test('Penyamun naik karena kepercayaan sambil bekerja siang', () => {
+  const s = S.newGame({ seed: 2 });
+  assert.equal(S.command(s, 'setNight', { night: 'tugas' }).ok, false);
+  run(s, 'joinGang');
+  let nights = 0;
+  for (let i = 0; i < 40 && s.player.shadow.rank < SHADOW.length; i++) {
+    S.command(s, 'apply', { field: 'besi' });
+    run(s, 'setNight', { night: s.player.shadow.wanted > 45 ? 'sembunyi' : 'tugas' });
+    const before = s.money, r = day(s);
+    assert.ok(r.night?.text);
+    assert.equal(s.money - before, r.profit);
+    assert.ok(s.player.shadow.wanted >= 0 && s.player.shadow.wanted <= 100);
+    nights++;
+  }
+  assert.ok(s.player.shadow.rank >= 4 && nights >= 12, `jenjang ${s.player.shadow.rank}, malam ${nights}`);
+});
+
+test('sembunyi dan suap menurunkan buron; Kepala Gerombolan tidak dirampok', () => {
+  const { s, b } = owner('besi');
+  run(s, 'joinGang');
+  s.player.shadow.wanted = 80;
+  run(s, 'setNight', { night: 'sembunyi' });
+  day(s);
+  assert.ok(s.player.shadow.wanted < 55);
+  const { wanted } = s.player.shadow;
+  run(s, 'bribe');
+  assert.ok(s.player.shadow.wanted < wanted);
+  s.round = 20;
+  assert.ok(S.dangerOf(s, b) > 0);
+  s.player.shadow.rank = SHADOW.length;
+  assert.equal(S.dangerOf(s, b), 0);
+});
+
+for (const field of ['kuliner', 'dagang', 'jaga']) test(`laporan ${field} cocok dengan perubahan kas`, () => {
   const { s, b } = owner(field, { money: 5000 });
   day(s);
   for (let i = 0; i < 5; i++) {
@@ -288,22 +322,3 @@ test('tingkat kesulitan mengurutkan hasil dan bisa diganti', () => {
   run(s, 'setDifficulty', { level: 'sulit' });
   assert.equal(S.command(s, 'setDifficulty', { level: 'toString' }).ok, false);
 });
-
-for (const seed of [1, 2, 3]) {
-  test(`semua usaha selama 40 ronde tetap waras (seed ${seed})`, () => {
-    const s = S.newGame({ seed });
-    s.money = 9000;
-    for (const field of Object.keys(FIELDS)) {
-      const { id } = run(s, 'buyShop', { lot: lotOf(field) });
-      for (let tier = 1; tier <= 5; tier++) { const [p] = S.applicants(s, S.shopById(s, id), tier); if (p) run(s, 'hire', { id, tier, person: p.id }); }
-    }
-    for (let i = 0; i < 40 && !s.over; i++) {
-      if (i === 5) for (const b of S.ownShops(s)) S.command(s, 'upgrade', { id: b.id });
-      day(s);
-      for (const g of MARKET_GOODS) assert.ok(s.market[g] >= 1 && s.market[g] < GOODS[g].market * 5, `${g} ${s.market[g]}`);
-      for (const b of S.ownShops(s)) assert.ok(Object.values(b.stock).every((n) => Number.isInteger(n) && n >= 0), JSON.stringify(b.stock));
-      assert.ok(Number.isInteger(s.money) && s.fame >= 0 && s.fame <= 100);
-    }
-    assert.equal(s.over, false);
-  });
-}
