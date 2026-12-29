@@ -1,7 +1,7 @@
 import { createWorld } from './world/world.js';
 import { createUI } from './ui/ui.js';
 import { $ } from './ui/dom.js';
-import { command, newGame, tick } from './sim/sim.js';
+import { WORK_END, command, newGame, tick } from './sim/sim.js';
 import * as store from './save/store.js';
 import { setupPwa } from './pwa.js';
 
@@ -9,6 +9,8 @@ const MINUTES_PER_SECOND = 1.8; // satu ronde 05.00-23.00 = 10 menit pada 1x
 const app = {
   state: newGame(), speed: 0, resume: 1, selected: null,
   select(id) { app.selected = id; ui.refresh(); },
+  /** Mempercepat waktu sampai jam pulang, atau sampai akhir hari bila sudah lewat. */
+  skip() { app.skipTo = app.state.minute < WORK_END ? WORK_END : Infinity; if (!app.speed) setSpeed(app.resume); },
 };
 const ui = createUI(app);
 
@@ -38,7 +40,8 @@ async function save(quiet) {
 }
 function start(state) {
   app.state = state;
-  app.selected = state.round === 1 && !state.people.some((p) => p.job) ? 'sawahBarat' : null;
+  app.selected = state.player.job ? null : 'karier';
+  app.skipTo = 0;
   extra = 0;
   ui.invalidate();
   setSpeed(1);
@@ -46,6 +49,11 @@ function start(state) {
 function newWangsa(options) {
   start(newGame({ ...options, seed: crypto.getRandomValues(new Uint32Array(1))[0] }));
   save(true);
+}
+function download(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  Object.assign(document.createElement('a'), { href: url, download: name }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function openMenu() {
   if (ui.isBusy()) return;
@@ -55,10 +63,7 @@ function openMenu() {
     resume: () => setSpeed(speed),
     save: () => save(false),
     exportFile() {
-      const url = URL.createObjectURL(new Blob([JSON.stringify(app.state)], { type: 'application/json' }));
-      const a = Object.assign(document.createElement('a'), { href: url, download: `wangsa-bandar-ronde-${app.state.round}.json` });
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      download(JSON.stringify(app.state), `wangsa-bandar-ronde-${app.state.round}.json`);
     },
     importFile: () => $('file').click(),
     restart: () => ui.create(newWangsa, () => setSpeed(speed)),
@@ -81,44 +86,56 @@ $('file').addEventListener('change', async (e) => {
 
 $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSpeed(Number(b.dataset.speed)); });
 $('menu').addEventListener('click', openMenu);
+$('career').addEventListener('click', () => app.select(app.selected === 'karier' ? null : 'karier'));
 $('me').addEventListener('click', () => world.focusPlayer());
 addEventListener('keydown', (e) => {
   if (ui.isBusy() || e.ctrlKey || e.metaKey || e.target.closest('input, select')) return;
   if (e.key === ' ' && !e.target.closest('button, summary')) { e.preventDefault(); setSpeed(app.speed ? 0 : app.resume); }
   else if (['1', '2', '3'].includes(e.key)) setSpeed([1, 2, 4][e.key - 1]);
   else if (e.key.toLowerCase() === 'f') world.focusPlayer();
+  else if (e.key.toLowerCase() === 'k') app.select(app.selected === 'karier' ? null : 'karier');
   else if (e.key === 'Escape') { if (app.selected) app.select(null); else openMenu(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && app.started) save(true); });
 
 function endRound(report) {
   const speed = app.speed;
+  app.skipTo = 0;
   setSpeed(0);
   if (!report.over) save(true);
   ui.report(report, () => { if (report.over) ui.create(newWangsa); else setSpeed(speed); });
 }
 
 let last = performance.now(), extra = 0, uiTimer = 0;
+function askEvent() {
+  const speed = app.speed;
+  setSpeed(0);
+  ui.event(() => setSpeed(speed || app.resume));
+}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000);
   last = now;
-  extra += dt * app.speed * MINUTES_PER_SECOND;
+  if (app.skipTo && app.state.minute >= app.skipTo) app.skipTo = 0;
+  extra += app.skipTo && app.speed ? 14 : dt * app.speed * MINUTES_PER_SECOND;
   while (extra >= 1 && app.speed) {
     extra -= 1;
     const report = tick(app.state);
-    if (report) { extra = 0; endRound(report); }
+    if (report) { extra = 0; endRound(report); } else if (app.state.event !== null) extra = 0;
+    if (app.state.minute === app.skipTo) { app.skipTo = 0; extra = 0; }
+    if (app.state.event !== null) break;
   }
+  if (app.state.event !== null && app.started && !ui.isBusy()) askEvent();
   world.render(app.state, extra, dt, app.selected);
   uiTimer += dt;
   if (uiTimer > 0.2) { uiTimer = 0; ui.refresh(); }
   requestAnimationFrame(frame);
 }
 
-let saved = null;
-try { saved = await store.load(); } catch (error) { console.error(error); ui.toast('Simpanan lama tidak bisa dibuka.'); }
+let saved = null, old = null;
+try { saved = await store.load(); old = await store.loadOld(); } catch (error) { console.error(error); ui.toast('Simpanan lama tidak bisa dibuka.'); }
 if (saved?.over) saved = null;
 const begin = (fn) => (arg) => { app.started = true; navigator.storage?.persist?.().catch(() => {}); fn(arg); };
-ui.create(begin(newWangsa), saved && begin(() => start(saved)));
+ui.create(begin(newWangsa), saved && begin(() => start(saved)), !saved && old && (() => download(old, 'wangsa-bandar-versi-lama.json')));
 document.body.classList.add('ready');
 requestAnimationFrame(frame);
 if (new URLSearchParams(location.search).has('uji')) window.uji = { app, world, ui, tick, setSpeed, endRound };

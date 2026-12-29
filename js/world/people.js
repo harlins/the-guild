@@ -5,7 +5,7 @@ import { isIndoors } from '../sim/sim.js';
 import { isMoving, position } from '../sim/move.js';
 import { Kit } from './kit.js';
 
-const MAX = 80;
+const MAX = 90;
 export const CLOTH = [0x2f4a86, 0x8a5424, 0xb23a32, 0x3f7a52, 0x7a3f6d, 0xd08a2c];
 const SKIN = [0x9a6540, 0xb07a4e, 0x855434];
 const spread = new Map([...Object.values(PLACES), ...Object.values(LOTS)].map((p) => [p.node, p.spread]));
@@ -43,7 +43,7 @@ export function createPeople(scene) {
   function sync(state, extra, dt, time) {
     const list = [{ key: 'pemain', w: state.player, body: state.player.body, cloth: CLOTH[state.player.colour], seed: 3, player: true }];
     for (const p of state.people) if (!isIndoors(p)) list.push({ key: p.id, w: p, body: p.body, cloth: CLOTH[p.id % 6], seed: p.id, hat: p.job && p.goal === 'kerja' });
-    for (const b of state.buildings) if (b.porter.trip) list.push({ key: `kuli${b.id}`, w: b.porter, body: 0, cloth: CLOTH[1], seed: b.id + 90, hat: true, load: true });
+    for (const b of state.shops) if (b.porter.trip) list.push({ key: `kuli${b.id}`, w: b.porter, body: 0, cloth: CLOTH[1], seed: b.id + 90, hat: true, load: true });
 
     const live = new Set();
     list.slice(0, MAX).forEach((e, i) => {

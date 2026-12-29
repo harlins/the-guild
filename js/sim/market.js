@@ -6,7 +6,7 @@ const HOURLY_FLOW = 0.09; // bagian stok wajar yang datang dan terjual tiap jam
 export const priceAt = (good, stock) =>
   GOODS[good].base * Math.min(2, Math.max(0.5, (GOODS[good].market / Math.max(1, stock)) ** ELASTICITY));
 export const price = (state, good) => priceAt(good, state.market[good]);
-export const fee = (state) => 0.1 - 0.01 * state.player.attrs.niaga;
+export const fee = (state) => 0.07 - 0.008 * state.player.attrs.niaga;
 
 /** Pemasok luar menambah stok dan warga menghabiskannya; keduanya menanggapi harga. */
 export function flow(state, hours = 1) {

@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Careers: start poor, apply for work in four fields (Tani, Kuliner, Jamu, Pandai Besi) and climb six
+  tiers from Buruh to Pengelola. Skill is tracked per field and tier.
+- Gathering areas on the map (forest, mountain slope, iron mine) and recipes with up to four inputs.
+- Own shops with work slots per tier, applicants with different skill and wages, and ruined goods when a
+  slot is filled above someone's skill. One shop per field.
+- Work events, work focus, and a button to skip to the end of the work day.
 - First playable slice (stages 0 and 1): 3D port town with day and night, one playable character,
   farm and food stall, hired workers, porters, a supply-and-demand market, upgrades and round reports.
 - Automatic saves in IndexedDB, plus save file export and import.
@@ -13,5 +19,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Installable PWA with offline play and an in-game update prompt.
 
 ### Changed
+- **Breaking:** saves from earlier versions cannot be continued, because the start of the game changed. The
+  start screen offers the old save as a download.
+- One round is now six months instead of two years.
 - Repository renamed from `the-guild` to `wangsa-bandar`. The game moved to
   <https://harlins.github.io/wangsa-bandar/>; the old Pages address no longer works.

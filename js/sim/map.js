@@ -35,18 +35,29 @@ for (const s of [-1, 1]) {
   line([[40 * s, 32], [40 * s, 41], [46 * s, 50]], 2.2);
 }
 
+line([[-60, -28], [-68, -30], [-75, -31]], 2.6);
+line([[60, 4], [68, 5], [75, 6]], 2.6);
+line([[0, 62], [4, 69], [11, 75]], 2.6);
+
 // x/z di sini adalah titik peta sebelum `warp`.
 export const PLACES = {
   dermaga: { name: 'Dermaga', x: 0, z: -58, node: id(0, -52), spread: 3 },
   pasar: { name: 'Pasar Tirtawangi', x: 20, z: -12, node: id(20, -12), spread: 5 },
   balai: { name: 'Balai Kota', x: -20, z: -12, node: id(-20, -12), spread: 5 },
-  rival: { name: 'Warung Mbok Sari', x: -10, z: 11.5, node: id(-10, 4), spread: 2 },
+  tambang: { name: 'Tambang Besi', x: -79, z: -31, node: id(-75, -31), spread: 3.5 },
+  hutan: { name: 'Hutan Jati', x: 80, z: 6, node: id(75, 6), spread: 5 },
+  lereng: { name: 'Lereng Gunung', x: 13, z: 79, node: id(11, 75), spread: 5 },
 };
+// Setiap bidang punya satu usaha milik warga dan satu lahan yang bisa dibeli pemain.
 export const LOTS = {
-  sawahBarat: { kind: 'sawah', name: 'Lahan barat', x: -46, z: 51, node: id(-46, 50), spread: 6 },
-  sawahTimur: { kind: 'sawah', name: 'Lahan timur', x: 46, z: 51, node: id(46, 50), spread: 6 },
-  kavlingJalan: { kind: 'warung', name: 'Kavling jalan besar', x: 10, z: 11.5, node: id(10, 4), spread: 2 },
-  kavlingPasar: { kind: 'warung', name: 'Kavling dekat pasar', x: 31, z: -20, node: id(30, -28), spread: 2 },
+  sawahBarat: { field: 'tani', owner: 'Ki Wiguna', name: 'Sawah Ki Wiguna', x: -46, z: 51, node: id(-46, 50), spread: 6 },
+  warungSari: { field: 'kuliner', owner: 'Mbok Sari', name: 'Warung Mbok Sari', x: -10, z: 11.5, node: id(-10, 4), spread: 2 },
+  jamuKencana: { field: 'jamu', owner: 'Nyi Kencana', name: 'Rumah Jamu Nyi Kencana', x: 31, z: -20, node: id(30, -28), spread: 2 },
+  bengkelRangga: { field: 'besi', owner: 'Ki Rangga', name: 'Bengkel Ki Rangga', x: -31, z: -20, node: id(-30, -28), spread: 2 },
+  lahanTani: { field: 'tani', name: 'Lahan timur', x: 46, z: 51, node: id(46, 50), spread: 6 },
+  lahanKuliner: { field: 'kuliner', name: 'Kavling jalan besar', x: 10, z: 11.5, node: id(10, 4), spread: 2 },
+  lahanJamu: { field: 'jamu', name: 'Kavling barat', x: -30, z: 11.5, node: id(-30, 4), spread: 2 },
+  lahanBesi: { field: 'besi', name: 'Kavling timur', x: 30, z: 11.5, node: id(30, 4), spread: 2 },
 };
 
 export const HOUSES = [];
@@ -56,7 +67,7 @@ const addHouses = (z, streetZ, xs) => {
 addHouses(-36, -28, [-60, -50, -30, -20, -10, 10, 20, 30, 50, 60]);
 addHouses(-20, -28, [-60, -50, 50, 60]);
 addHouses(-4, 4, [-60, -50, 50, 60]);
-addHouses(12, 4, [-60, -50, -30, -20, 20, 30, 50, 60]);
+addHouses(12, 4, [-60, -50, -20, 20, 50, 60]);
 addHouses(24, 32, [-60, -50, -30, -20, -10, 10, 20, 30, 50, 60]);
 addHouses(40, 32, [-20, -10, 10, 20]);
 export const PLAYER_HOUSE = HOUSES.findIndex((h) => h.x === 10 && h.z === 24);

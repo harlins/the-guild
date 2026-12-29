@@ -1,6 +1,7 @@
 // Simpanan lokal di IndexedDB, plus ekspor/impor berkas JSON.
-import { BUILDINGS, DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
-import { HOUSES, LOTS, NODES } from '../sim/map.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, SLOTS, TIERS } from '../data/careers.js';
+import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
+import { HOUSES, LOTS, NODES, PLACES } from '../sim/map.js';
 import { ATTRS, SAVE_VERSION } from '../sim/sim.js';
 
 const open = () => new Promise((resolve, reject) => {
@@ -20,15 +21,25 @@ async function run(mode, action) {
   } finally { db.close(); }
 }
 export const save = (state) => run('readwrite', (s) => s.put(JSON.stringify(state), 'utama'));
+/** Simpanan dari aturan lama tidak bisa dilanjutkan; disisihkan supaya tetap bisa diunduh. */
 export const load = async () => {
   const text = await run('readonly', (s) => s.get('utama'));
-  return text ? parse(text) : null;
+  if (!text) return null;
+  let version;
+  try { ({ version } = JSON.parse(text)); } catch { /* parse() di bawah memberi pesan yang jelas */ }
+  if (version < SAVE_VERSION) {
+    await run('readwrite', (s) => { s.put(text, 'lama'); return s.delete('utama'); });
+    return null;
+  }
+  return parse(text);
 };
+export const loadOld = () => run('readonly', (s) => s.get('lama'));
 
 /** Membaca dan memeriksa simpanan. Berkas impor bisa berasal dari mana saja. */
 export function parse(text) {
   let s;
   try { s = JSON.parse(text); } catch { throw new Error('Berkas ini bukan simpanan Wangsa Bandar.'); }
+  if (s?.version < SAVE_VERSION) throw new Error('Simpanan ini dari versi sebelum ada jenjang karier dan tidak bisa dilanjutkan.');
   if (s?.version !== SAVE_VERSION) throw new Error('Versi simpanan tidak didukung.');
   const num = Number.isFinite, str = (v) => typeof v === 'string' && v.length <= 80;
   const need = (ok) => { if (!ok) throw new Error('Isi simpanan rusak.'); };
@@ -38,33 +49,47 @@ export function parse(text) {
     && w.path.every((n, i) => NODES.has(n) && (i === 0 || NODES.get(w.path[i - 1]).links.includes(n)))
     && (w.path.length === 0 || (w.path.length > 1 && w.leg >= 0 && w.leg < w.path.length - 1)));
 
-  s.difficulty ??= 'sedang'; // simpanan sebelum ada tingkat kesulitan
-  need(typeof s.difficulty === 'string' && Object.hasOwn(DIFFICULTY, s.difficulty));
-  need([s.rng, s.round, s.minute, s.money, s.fame, s.nextId].every(num) && s.minute >= 0 && s.minute < 1440 && NEWS[s.news]);
-  need([s.people, s.buildings, s.log, s.history].every(Array.isArray) && s.people.length <= 60 && s.done && typeof s.done === 'object');
+  const has = (table, key) => typeof key === 'string' && Object.hasOwn(table, key);
+  const tier = (t, max = TIERS.length) => Number.isInteger(t) && t >= 1 && t <= max;
+  const percent = (v) => num(v) && v >= 0 && v <= 100;
+
+  need(has(DIFFICULTY, s.difficulty));
+  need([s.rng, s.round, s.minute, s.money, s.fame, s.nextId, s.eventAt].every(num) && s.minute >= 0 && s.minute < 1440 && NEWS[s.news]);
+  need(s.event === null || EVENTS[s.event]);
+  need([s.people, s.shops, s.log, s.history].every(Array.isArray) && s.people.length <= 80 && s.shops.length <= Object.keys(LOTS).length && s.done && typeof s.done === 'object');
   map(s.market, goods, (v) => num(v) && v > 0);
   need(MARKET_GOODS.every((g) => g in s.market) && s.ledger && Object.values(s.ledger).every(num));
-  walker(s.player);
-  need(str(s.player.name) && str(s.player.wangsa) && num(s.player.age) && ATTRS.every((a) => num(s.player.attrs?.[a])));
-  need([0, 1].includes(s.player.body) && [0, 1, 2, 3, 4, 5].includes(s.player.colour));
-  for (const b of s.buildings) {
-    need(b && num(b.id) && LOTS[b.lot]?.kind === b.type && LOTS[b.lot].node === b.node && BUILDINGS[b.type].levels[b.level - 1] && b.price in PRICE_LEVELS);
+
+  for (const b of s.shops) {
+    const lot = has(LOTS, b?.lot) && LOTS[b.lot];
+    need(lot && num(b.id) && lot.field === b.field && lot.node === b.node && (lot.owner ?? null) === b.owner && SLOTS[b.level - 1] && has(PRICE_LEVELS, b.price));
     map(b.stock, goods, count);
-    map(b.limit, Object.keys(RECIPES), count);
-    map(b.rules, goods, (r) => r && typeof r === 'object');
-    need(Array.isArray(b.order) && b.order.every((r) => RECIPES[r]?.at === b.type) && (!b.work || (RECIPES[b.work.recipe] && num(b.work.done))));
+    need([b.served, b.missed, b.good, b.bad].every(count) && typeof b.swapped === 'boolean');
+    need(Array.isArray(b.off) && b.off.every((r) => has(RECIPES, r)) && Array.isArray(b.hold) && b.hold.every((g) => has(GOODS, g)));
+    need(b.work && Object.entries(b.work).every(([t, w]) => tier(Number(t), CRAFT_TIERS) && (w === null || (has(RECIPES, w.recipe) && num(w.done)))));
     walker(b.porter);
     if (b.porter.trip) {
       map(b.porter.trip.load, goods, count);
       map(b.porter.trip.wants, goods, count);
-      need(b.porter.trip.kind === 'pasar' || s.buildings.some((o) => o.id === b.porter.trip.from));
+      need(b.porter.trip.kind === 'pasar' || s.shops.some((o) => o.id === b.porter.trip.from));
     }
   }
+  need(new Set(s.shops.map((b) => b.lot)).size === s.shops.length && Object.entries(LOTS).every(([id, l]) => !l.owner || s.shops.some((b) => b.lot === id)));
+  const job = (j, max) => need(j === null || (j && s.shops.some((b) => b.id === j.shop) && tier(j.tier, max)));
   for (const p of s.people) {
     walker(p);
-    need(num(p.id) && str(p.name) && HOUSES[p.home] && num(p.skill) && str(p.goal) && ['pasar', 'dermaga', 'balai'].includes(p.post));
-    need(p.job === null || s.buildings.some((b) => b.id === p.job));
+    need(num(p.id) && str(p.name) && HOUSES[p.home] && has(FIELDS, p.field) && tier(p.tier, CRAFT_TIERS) && percent(p.exp) && str(p.goal) && has(PLACES, p.post));
+    need([p.shift, p.ate, p.wait].every(num));
+    job(p.job, CRAFT_TIERS);
   }
+  const { player } = s;
+  walker(player);
+  need(str(player.name) && str(player.wangsa) && ATTRS.every((a) => num(player.attrs?.[a])) && has(FOCUS, player.focus) && num(player.absent));
+  need([0, 1].includes(player.body) && [0, 1, 2, 3, 4, 5].includes(player.colour) && (player.evening === null || NODES.has(player.evening)));
+  need(player.know && Object.keys(FIELDS).every((f) => Array.isArray(player.know[f]) && player.know[f].length === TIERS.length && player.know[f].every(percent)));
+  need(player.today && ['minutes', 'good', 'bad', 'progress', 'turn'].every((k) => count(player.today[k])));
+  job(player.job, TIERS.length);
+  need(!player.job || player.job.tier <= CRAFT_TIERS || s.shops.find((b) => b.id === player.job.shop).owner);
   need(s.log.every((l) => l && typeof l.text === 'string' && num(l.round) && num(l.minute)));
   need(s.history.every((h) => h && num(h.round) && num(h.profit) && num(h.worth)));
   return s;

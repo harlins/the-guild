@@ -85,9 +85,9 @@ export function field(k, level) {
 }
 export const PLOTS = [[-8, -4.4], [0, -4.4], [8, -4.4], [0, 4.4], [8, 4.4]];
 
-export function emptyLot(k, kind) {
-  const [w, d] = kind === 'sawah' ? [24, 17] : [7, 6];
-  k.box(w, 0.12, d, kind === 'sawah' ? 0x93894f : C.tanah);
+export function emptyLot(k, field) {
+  const [w, d] = field === 'tani' ? [24, 17] : [7, 6];
+  k.box(w, 0.12, d, field === 'tani' ? 0x93894f : C.tanah);
   for (const x of [-1, 1]) for (const z of [-1, 1]) {
     k.post(0.1, 1.1, C.jatiTua, x * w / 2, 0, z * d / 2);
     k.box(0.4, 0.3, 0.06, C.merah, x * w / 2 + 0.2, 0.8, z * d / 2);
@@ -125,4 +125,63 @@ export function tree(k, s, tint) {
   k.post(0.25 * s, 2 * s, C.jatiTua, 0, 0, 0);
   k.shape('ball', 3.4 * s, 2.6 * s, 3.4 * s, tint, 0, 3 * s, 0);
   k.shape('ball', 2.3 * s, 2 * s, 2.3 * s, C.daunMuda, 0.8 * s, 4 * s, 0.4 * s);
+}
+
+/** Bengkel pandai besi: atap terbuka, tungku bata bercerobong, dan landasan. */
+export function forge(k, level) {
+  const w = level > 1 ? 8.2 : 6.6;
+  k.box(w, 0.3, 6, C.batu);
+  for (const x of [-w / 2 + 0.4, w / 2 - 0.4]) for (const z of [-2.5, 2.5]) k.post(0.14, 2.6, C.jatiTua, x, 0.3, z);
+  k.gable(w + 1, 7, 2.1, C.ijuk, C.jatiTua, 2.9);
+  k.box(2, 1.3, 1.8, C.bataTua, -w / 2 + 1.6, 0.3, -1.4);
+  k.box(0.9, 5, 0.9, C.bata, -w / 2 + 1.6, 1.2, -2);
+  k.box(1.2, 0.3, 0.9, C.api, -w / 2 + 1.6, 1.5, -1.1);
+  k.post(0.35, 0.7, C.jati, 0.9, 0.3, 0.6).box(1.2, 0.35, 0.5, 0x5c6470, 0.9, 1, 0.6);
+  k.box(2.4, 0.8, 0.7, C.jati, 1.4, 0.3, -2);
+  for (let i = 0; i < 4; i++) k.box(0.12, 0.9, 0.1, 0x8b95a1, 0.5 + i * 0.55, 1.1, -2);
+  if (level > 1) { k.box(1.6, 1, 1, C.jatiTua, w / 2 - 1.4, 0.3, 1.6); k.box(0.1, 1.2, 1, C.kunyit, w / 2 + 0.2, 1.4, 2.6); }
+}
+
+/** Rumah jamu: serambi, rak jemuran tanaman, dan deretan gentong. */
+export function herbHouse(k, level) {
+  const w = level > 1 ? 7.8 : 6.2;
+  k.box(w, 0.4, 6, C.batu);
+  k.box(w - 1, 2.3, 2.8, C.bambu, 0, 0.4, -1.4);
+  k.box(1.2, 1.8, 0.1, C.daun, 0, 0.4, 0.05);
+  for (const x of [-w / 2 + 0.4, w / 2 - 0.4]) k.post(0.11, 2.3, C.jatiTua, x, 0.4, 2.5);
+  k.hip(w + 1, 7, 2.2, level > 1 ? 4 : 2, C.rumbia, 2.7);
+  for (let i = 0; i < 3 + level; i++) k.shape('ball', 0.75, 0.9, 0.75, i % 2 ? C.bata : C.bataTua, -w / 2 + 1 + i * 1.05, 0.85, 1.5);
+  for (const x of [-1.2, 1.2]) k.post(0.07, 1.5, C.bambu, w / 2 + 1, 0, x);
+  k.box(0.1, 0.1, 2.8, C.bambu, w / 2 + 1, 1.4, 0);
+  for (let i = 0; i < 5; i++) k.box(0.3, 0.6, 0.3, i % 2 ? C.daun : C.kunyit, w / 2 + 1, 0.8, -1.1 + i * 0.55);
+}
+
+export function mine(k) {
+  k.box(16, 0.1, 15, 0x9a8f7c);
+  for (const [x, z, s, h] of [[-4.5, -5, 8, 7], [3.5, -5.5, 9, 8.5], [0, -8, 11, 10.5], [-7.5, -1, 4.5, 3.4], [7.5, -1.5, 4.5, 3.8]]) k.shape('ball', s, h, s * 0.9, h > 7 ? 0x7d766c : 0x8b8377, x, h * 0.22, z);
+  k.box(3, 2.8, 0.6, 0x1d1a18, 0, 0, -1.9);
+  for (const x of [-1.6, 1.6]) k.post(0.2, 3, C.jatiTua, x, 0, -1.5);
+  k.box(4, 0.4, 0.5, C.jatiTua, 0, 3, -1.5);
+  for (const [x, z] of [[-3, 2.2], [-2.2, 2.8], [3.2, 2], [4, 2.9], [3.6, 2.5]]) k.shape('ball', 1.1, 0.9, 1.1, 0x9a5a3c, x, 0.35, z);
+  k.box(1.5, 0.7, 1, C.jati, 1, 0.3, 1.2);
+}
+
+export function forest(k) {
+  const spots = [[-6, -6], [-2, -7], [3, -6], [7, -3], [7, 2], [6, 7], [1, 8], [-4, 7], [3, 3], [-1, -3], [5, -8], [8, 6]];
+  spots.forEach(([x, z], i) => {
+    const h = 6 + (i % 4);
+    k.post(0.3, h, C.jati, x, 0, z);
+    k.shape('ball', 3.6, 3, 3.6, i % 2 ? 0x4b7434 : 0x5d8a3f, x, h, z).shape('ball', 2.4, 2.2, 2.4, C.daun, x + 0.7, h + 1.2, z - 0.4);
+  });
+  for (let i = 0; i < 5; i++) k.shape('tube', 0.6, 3, 0.6, C.jati, -4.5 + (i % 3) * 0.65, 0.3 + (i > 2 ? 0.55 : 0), 2, Math.PI / 2, 0, 0);
+  for (const [x, z] of [[-3, -1], [1, 5]]) k.post(0.35, 0.5, C.jatiTua, x, 0, z);
+}
+
+export function herbSlope(k) {
+  const leaf = [C.daun, C.daunMuda, 0x3f7a52, C.kunyit];
+  for (let row = 0; row < 4; row++) {
+    k.box(17, 0.5 + row * 0.75, 2.8, row % 2 ? 0x7f6a45 : 0x8c7750, 0, 0, -2.4 - row * 2.8);
+    for (let i = 0; i < 11; i++) k.shape('ball', 0.8, 0.9, 0.8, leaf[(row + i) % 4], -7.4 + i * 1.48, 0.8 + row * 0.75, -2.4 - row * 2.8);
+  }
+  for (const x of [-6, 6]) k.box(1, 0.8, 0.8, C.bambu, x, 0, 1.2);
 }

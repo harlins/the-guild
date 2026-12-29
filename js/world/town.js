@@ -12,7 +12,7 @@ function ground(scene) {
   const pos = g.attributes.position, colors = [];
   const height = (x, z) => {
     if (z < SHORE) return -Math.min(3, (SHORE - z) * 0.35);
-    const edge = Math.max(0, Math.abs(x) - 78, z - 76);
+    const edge = Math.max(0, Math.abs(x) - 90, z - 90);
     return edge ? Math.min(16, edge * 0.16) * (0.6 + 0.8 * seeded(Math.round(x) * 3 + Math.round(z) * 7)) : 0;
   };
   for (let i = 0; i < pos.count; i++) pos.setY(i, height(pos.getX(i), pos.getZ(i) + 60) - 0.04), pos.setZ(i, pos.getZ(i) + 60);
@@ -44,13 +44,13 @@ function streets(k) {
 function scatterTrees(k) {
   const blocked = [...HOUSES, ...Object.values(PLACES), ...Object.values(LOTS)].map((p) => {
     const [x, z] = warp(p.x, p.z);
-    return { x, z, r: p.kind === 'sawah' ? 17 : p === PLACES.pasar || p === PLACES.balai ? 12 : 6.5 };
+    return { x, z, r: p.field === 'tani' ? 17 : p === PLACES.pasar || p === PLACES.balai ? 12 : 6.5 };
   });
   for (const n of NODES.values()) blocked.push({ x: n.x, z: n.z, r: 5.5 });
   for (let i = 0; i < 420; i++) {
     const x = (seeded(i + 1) - 0.5) * 210, z = SHORE + 3 + seeded(i + 900) * 165;
     if (blocked.some((b) => Math.hypot(b.x - x, b.z - z) < b.r)) continue;
-    const outside = Math.max(0, Math.abs(x) - 78, z - 76);
+    const outside = Math.max(0, Math.abs(x) - 90, z - 90);
     k.at(x, outside * 0.13, z, seeded(i + 50) * 6);
     if (z < SHORE + 14 || i % 3 === 0) M.palm(k, 4.5 + seeded(i + 70) * 3, 0.5 + seeded(i + 80));
     else M.tree(k, 0.7 + seeded(i + 60) * 0.6, i % 2 ? C.daun : 0x5d8a3f);
@@ -78,7 +78,9 @@ export function createTown(scene) {
     M.stall(put({ x: PLACES.pasar.x + dx, z: PLACES.pasar.z + dz }, dz > 0 ? Math.PI : 0), cloths[s % 6], wares[s % 4]);
     s++;
   }
-  M.eatery(put(PLACES.rival, Math.PI), 1, true);
+  M.mine(put(PLACES.tambang, Math.PI / 2));
+  M.forest(put(PLACES.hutan));
+  M.herbSlope(put(PLACES.lereng, Math.PI));
   M.gate(put({ x: 0, z: 62 }));
 
   // Dermaga
@@ -127,9 +129,9 @@ export function createTown(scene) {
     const [x, z] = warp(lot.x, lot.z);
     const group = new THREE.Group();
     group.position.set(x, 0, z);
-    group.rotation.y = lot.node.endsWith(',4') ? Math.PI : 0;
+    group.rotation.y = lot.node.endsWith(',4') ? Math.PI : lot.node.endsWith(',-28') ? Math.PI : 0;
     scene.add(group);
-    const big = lot.kind === 'sawah';
+    const big = lot.field === 'tani';
     const hit = new THREE.Mesh(new THREE.BoxGeometry(big ? 25 : 8, big ? 3 : 6, big ? 18 : 7), new THREE.MeshBasicMaterial({ visible: false }));
     hit.position.set(x, big ? 1.5 : 3, z);
     hit.userData.lot = id;
@@ -137,15 +139,17 @@ export function createTown(scene) {
     lots.set(id, { group, hit, look: null, x, z });
   }
 
-  function syncLots(buildings) {
+  function syncLots(shops) {
     for (const [id, slot] of lots) {
-      const b = buildings.find((q) => q.lot === id), look = b ? `${b.type}${b.level}` : 'kosong';
+      const b = shops.find((q) => q.lot === id), look = b ? `${b.field}${b.level}` : 'kosong';
       if (slot.look === look) continue;
       slot.look = look;
       for (const child of [...slot.group.children]) { slot.group.remove(child); child.geometry.dispose(); }
       const kit = new Kit().at();
-      if (!b) M.emptyLot(kit, LOTS[id].kind);
-      else if (b.type === 'warung') M.eatery(kit, b.level);
+      if (!b) M.emptyLot(kit, LOTS[id].field);
+      else if (b.field === 'kuliner') M.eatery(kit, b.level, Boolean(b.owner));
+      else if (b.field === 'jamu') M.herbHouse(kit, b.level);
+      else if (b.field === 'besi') M.forge(kit, b.level);
       else { M.field(kit, b.level); slot.group.add(riceMesh()); }
       slot.group.add(kit.mesh());
     }
