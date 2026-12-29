@@ -9,9 +9,9 @@ rival dynasties, titles, offices and sea trade are not built yet.
 
 **Play:** <https://harlins.github.io/wangsa-bandar/>
 
-The game is a PWA: after the first visit it works offline, and it can be installed from the browser or
-from **Menu > Pasang sebagai aplikasi**. Progress stays in the browser (IndexedDB) on that device; use the
-menu to download or open a save file.
+The game is a PWA: after the first visit it works offline, and it can be installed with
+**Pasang sebagai aplikasi** on the start screen or under **Setelan**. Progress stays in the browser (IndexedDB) on that device; use
+**Setelan** to download or open a save file.
 
 ## Play locally
 

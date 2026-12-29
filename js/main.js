@@ -33,7 +33,7 @@ function setSpeed(n) {
 async function save(quiet) {
   try { await store.save(app.state); if (!quiet) ui.toast('Permainan tersimpan.'); } catch (error) {
     console.error(error);
-    ui.toast('Gagal menyimpan. Unduh berkas simpanan lewat Menu sebagai cadangan.');
+    ui.toast('Gagal menyimpan. Unduh berkas simpanan lewat Setelan sebagai cadangan.');
   }
 }
 function start(state) {
@@ -52,7 +52,6 @@ function openMenu() {
   const speed = app.speed;
   setSpeed(0);
   ui.menu({
-    install: pwa.install(),
     resume: () => setSpeed(speed),
     save: () => save(false),
     exportFile() {
@@ -66,6 +65,7 @@ function openMenu() {
   });
 }
 const pwa = setupPwa({ beforeUpdate: () => (app.started ? save(true) : null) });
+app.installButton = pwa.installButton;
 $('file').addEventListener('change', async (e) => {
   const [file] = e.target.files;
   e.target.value = '';
