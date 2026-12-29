@@ -1,0 +1,110 @@
+// Peta Bandar Tirtawangi: graf jalan, tempat, dan rute terpendek (A*).
+export const warp = (x, z) => [x + 2 * Math.sin(z * 0.08), z + 1.6 * Math.sin(x * 0.07)];
+
+export const NODES = new Map(); // id -> {id, x, z, links: [id]}
+export const STREETS = []; // pasangan id, dipakai untuk menggambar jalan
+const id = (x, z) => `${x},${z}`;
+
+function node(x, z) {
+  const key = id(x, z);
+  if (!NODES.has(key)) {
+    const [wx, wz] = warp(x, z);
+    NODES.set(key, { id: key, x: wx, z: wz, links: [] });
+  }
+  return key;
+}
+function link(a, b, width = 3.4) {
+  if (NODES.get(a).links.includes(b)) return;
+  NODES.get(a).links.push(b);
+  NODES.get(b).links.push(a);
+  if (width) STREETS.push([a, b, width]);
+}
+function line(points, width) {
+  for (let i = 1; i < points.length; i++) link(node(...points[i - 1]), node(...points[i]), width);
+}
+const range = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, i) => from + i * step);
+
+const ROWS = [-28, 4, 32];
+for (const z of ROWS) line(range(-60, 60, 10).map((x) => [x, z]), 3.6);
+const COLUMN = [-28, -20, -12, -4, 4, 11, 18, 25, 32];
+for (const x of [-40, 40]) line(COLUMN.map((z) => [x, z]), 3.2);
+line([-64, -52, -40, ...COLUMN, 42, 52, 62].map((z) => [0, z]), 5);
+for (const s of [-1, 1]) {
+  line([[20 * s, -28], [20 * s, -20], [20 * s, -12], [20 * s, -4], [20 * s, 4]], 3);
+  line([[0, -12], [10 * s, -12], [20 * s, -12]], 3);
+  line([[40 * s, 32], [40 * s, 41], [46 * s, 50]], 2.2);
+}
+
+// x/z di sini adalah titik peta sebelum `warp`.
+export const PLACES = {
+  dermaga: { name: 'Dermaga', x: 0, z: -58, node: id(0, -52), spread: 3 },
+  pasar: { name: 'Pasar Tirtawangi', x: 20, z: -12, node: id(20, -12), spread: 5 },
+  balai: { name: 'Balai Kota', x: -20, z: -12, node: id(-20, -12), spread: 5 },
+  rival: { name: 'Warung Mbok Sari', x: -10, z: 11.5, node: id(-10, 4), spread: 2 },
+};
+export const LOTS = {
+  sawahBarat: { kind: 'sawah', name: 'Lahan barat', x: -46, z: 51, node: id(-46, 50), spread: 6 },
+  sawahTimur: { kind: 'sawah', name: 'Lahan timur', x: 46, z: 51, node: id(46, 50), spread: 6 },
+  kavlingJalan: { kind: 'warung', name: 'Kavling jalan besar', x: 10, z: 11.5, node: id(10, 4), spread: 2 },
+  kavlingPasar: { kind: 'warung', name: 'Kavling dekat pasar', x: 31, z: -20, node: id(30, -28), spread: 2 },
+};
+
+export const HOUSES = [];
+const addHouses = (z, streetZ, xs) => {
+  for (const x of xs) HOUSES.push({ x, z, node: id(x, streetZ), face: z < streetZ ? 1 : -1 });
+};
+addHouses(-36, -28, [-60, -50, -30, -20, -10, 10, 20, 30, 50, 60]);
+addHouses(-20, -28, [-60, -50, 50, 60]);
+addHouses(-4, 4, [-60, -50, 50, 60]);
+addHouses(12, 4, [-60, -50, -30, -20, 20, 30, 50, 60]);
+addHouses(24, 32, [-60, -50, -30, -20, -10, 10, 20, 30, 50, 60]);
+addHouses(40, 32, [-20, -10, 10, 20]);
+export const PLAYER_HOUSE = HOUSES.findIndex((h) => h.x === 10 && h.z === 24);
+
+export const distance = (a, b) => {
+  const p = NODES.get(a), q = NODES.get(b);
+  return Math.hypot(p.x - q.x, p.z - q.z);
+};
+
+const cache = new Map();
+export function findPath(from, to) {
+  const key = `${from}>${to}`;
+  if (cache.has(key)) return cache.get(key);
+  const open = new Set([from]);
+  const cost = new Map([[from, 0]]);
+  const prev = new Map();
+  let result = null;
+  while (open.size) {
+    let best = null, bestF = Infinity;
+    for (const n of open) {
+      const f = cost.get(n) + distance(n, to);
+      if (f < bestF) { best = n; bestF = f; }
+    }
+    if (best === to) {
+      result = [to];
+      while (prev.has(result[0])) result.unshift(prev.get(result[0]));
+      break;
+    }
+    open.delete(best);
+    for (const next of NODES.get(best).links) {
+      const c = cost.get(best) + distance(best, next);
+      if (c < (cost.get(next) ?? Infinity) - 1e-9) {
+        cost.set(next, c);
+        prev.set(next, best);
+        open.add(next);
+      }
+    }
+  }
+  cache.set(key, result);
+  return result;
+}
+export const pathLength = (path) => path.slice(1).reduce((sum, n, i) => sum + distance(path[i], n), 0);
+
+export function nearestNode(x, z) {
+  let best = null, bestD = Infinity;
+  for (const n of NODES.values()) {
+    const d = (n.x - x) ** 2 + (n.z - z) ** 2;
+    if (d < bestD) { best = n.id; bestD = d; }
+  }
+  return best;
+}

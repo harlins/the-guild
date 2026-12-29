@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wangsa Bandar</title>
+  <meta name="description" content="Simulasi kehidupan 3D: bangun wangsa saudagar di kota pelabuhan rekaan pesisir Jawa abad ke-15.">
+  <meta name="theme-color" content="#1b2b52">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-nzj7mAvEITsaj71GtJT3O7hPlH11SIrRwZYaUYywYdc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/addons/"}}</script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <canvas id="scene" aria-label="Pemandangan Bandar Tirtawangi"></canvas>
+  <div id="labels"></div>
+
+  <header id="top">
+    <button id="me" type="button" title="Arahkan kamera ke tokoh Anda (F)"><strong id="wangsa"></strong><span id="person"></span></button>
+    <dl>
+      <div><dt>Kepeng</dt><dd id="money"></dd></div>
+      <div><dt>Nama baik</dt><dd id="fame"></dd></div>
+    </dl>
+    <div id="time"><span id="date"></span><b id="clock"></b></div>
+    <div id="speed" role="group" aria-label="Kecepatan">
+      <button type="button" data-speed="0">Jeda</button><button type="button" data-speed="1">1×</button><button type="button" data-speed="2">2×</button><button type="button" data-speed="4">4×</button>
+    </div>
+    <button id="menu" type="button">Menu</button>
+  </header>
+
+  <aside id="panel" aria-label="Rincian" hidden></aside>
+
+  <div id="side">
+    <section id="goals"><h2>Langkah awal</h2><ol id="goal-list"></ol></section>
+    <details id="log"><summary><span id="news"></span></summary><ul id="log-list"></ul></details>
+  </div>
+
+  <dialog id="dialog"></dialog>
+  <p id="toast" role="status"></p>
+  <input id="file" type="file" accept="application/json,.json" hidden>
+  <div id="fatal" hidden><h1>Wangsa Bandar</h1><p>Peramban ini tidak bisa menampilkan 3D (WebGL 2). Coba aktifkan akselerasi perangkat keras atau gunakan peramban versi terbaru.</p></div>
+  <noscript>Permainan ini membutuhkan JavaScript.</noscript>
+</body>
+</html>

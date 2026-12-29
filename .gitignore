@@ -29,3 +29,6 @@ __pycache__/
 dist/
 build/
 coverage/
+
+# Vendored libraries are committed, including their build folders
+!vendor/**/build/
