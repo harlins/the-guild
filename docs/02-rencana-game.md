@@ -128,6 +128,9 @@ di ponsel menengah dengan 150 warga terlihat, unduhan awal di bawah 5 MB, dan dr
 | 4. Kuasa | Derajat, jabatan, pemilihan, bukti, sidang, intrik | Bisa menang lewat dagang atau politik |
 | 5. Laut dan poles | Kapal, muson, acara, tutorial, audio, ponsel, keseimbangan | Pemain baru paham tanpa bantuan |
 
+**Status:** Tahap 0 dan 1 selesai dibuat; publikasi ke GitHub Pages menunggu persetujuan. Atribut Siasat
+dan benturan usia dengan ahli waris menyusul bersama tahap yang memakainya.
+
 **MVP = Tahap 0-3.** Multipemain, kampanye, interior bangunan, dan pertempuran taktis di luar cakupan.
 
 ## 9. Risiko
