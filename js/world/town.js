@@ -150,6 +150,7 @@ export function createTown(scene) {
       else if (b.field === 'kuliner') M.eatery(kit, b.level, Boolean(b.owner));
       else if (b.field === 'jamu') M.herbHouse(kit, b.level);
       else if (b.field === 'besi') M.forge(kit, b.level);
+      else if (b.field === 'dagang') M.warehouse(kit, b.level);
       else { M.field(kit, b.level); slot.group.add(riceMesh()); }
       slot.group.add(kit.mesh());
     }

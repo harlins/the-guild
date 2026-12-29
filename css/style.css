@@ -37,7 +37,8 @@ small { display: block; color: var(--redup); font-size: .82rem; font-weight: 400
 #top dt { font-size: .8rem; color: var(--redup); }
 #top dd, #clock { font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #money.debt { color: var(--rugi); }
-#time { display: grid; } #menu { white-space: nowrap; }
+#time { display: grid; } #menu, #skip { white-space: nowrap; }
+#skip:disabled { opacity: .55; }
 #date { white-space: nowrap; font-size: .8rem; color: var(--redup); }
 #speed, .segmented { display: flex; gap: 2px; }
 #speed button, .segmented button { border-radius: 0; background: var(--nila-2); }
@@ -101,6 +102,7 @@ svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { s
 .ladder { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .ladder small { font-size: .68rem; text-align: center; }
 .ladder .now-tier small { color: var(--teks); font-weight: 700; }
+.offer { background: var(--nila); border-radius: 8px; padding: .6rem .7rem; display: grid; gap: .5rem; }
 .recipe { display: flex; align-items: start; margin-top: .5rem; }
 .recipe input { margin-top: .2rem; flex: none; }
 #panel h3 .muted { font-weight: 400; }
@@ -109,9 +111,10 @@ svg .gain { fill: var(--untung); } svg .loss { fill: var(--rugi); } svg line { s
 #update { position: fixed; left: 50%; top: 5.2rem; translate: -50% 0; display: flex; align-items: center; gap: .8rem; background: var(--teks); color: var(--nila); border-radius: 8px; padding: .5rem .6rem .5rem 1rem; width: max-content; max-width: calc(100vw - 1.6rem); }
 #fatal { position: fixed; inset: 0; display: grid; place-content: center; gap: .5rem; padding: 2rem; background: var(--nila); max-width: 100%; }
 
+@media (max-width: 1180px) { #top { gap: .7rem; } #top dl { gap: .8rem; } #top button:not(#me) { padding-inline: .6rem; } #me { flex: 1 0 9rem; } }
 @media (max-width: 860px) {
   #top { flex-wrap: wrap; gap: .4rem .9rem; padding-inline: .7rem; }
-  #me { flex: 1 1 40%; } #top dl { gap: .9rem; } #speed { margin-left: auto; } #speed button { padding-inline: .6rem; } #menu, #career { order: -1; padding-inline: .6rem; } #me { order: -2; }
+  #me { flex: 1 1 40%; } #top dl { gap: .9rem; } #speed { margin-left: auto; } #speed button { padding-inline: .6rem; } #skip { order: 1; } #menu, #career { order: -1; padding-inline: .6rem; } #me { order: -2; }
   #panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; max-height: 56dvh; border-radius: 14px 14px 0 0; padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
   #side { width: auto; right: .8rem; }
   body:has(#panel:not([hidden])) #side { display: none; }

@@ -77,6 +77,9 @@ itu menjadi ciri khas sendiri.
 | Craftsman | Carpenter | Carpenter's Shop -> Turnery -> Joinery |
 | Scholar | Alchemist | Tinctury -> Alchemist's / Magician's Shop -> Inventor's Workshop / Mages' Guild |
 | Scholar | Priest | Church -> Dome -> Cathedral |
+| Patron | Fisher (tambahan) | Fisher Shack -> Fishing Hut -> Smokehouse |
+| Scholar | Medicus (tambahan) | Pesthouse -> Infirmary -> Hospital |
+| Rogue | Pirate (tambahan) | Pirate Haven -> Pirate Nest -> Pirate Fortress |
 | Rogue | Thief | Smugglers' Hole -> Thieves' Den -> Thieves' Guild |
 | Rogue | Robber | Robbers' Nest -> Robber Camp -> Robber Baron's Camp |
 
@@ -84,8 +87,17 @@ itu menjadi ciri khas sendiri.
   semua bidang; bukan nama jabatan.
 - Sumber bahan mentah berupa tempat di peta (ladang, urat bijih, habitat tanaman) yang bisa menipis
   lalu pulih.
+- Baris bertanda tambahan berasal dari bab profesi baru di manual yang sama.
 - Edisi Renaissance menambah antara lain penggali kubur, bankir, pemahat batu, penghibur, dan tentara
   bayaran. Sebagian nama hanya terlihat di judul bab. [?]
+
+### Penjualan dan pengawalan (dari manual resmi)
+
+- **The Guild 2:** barang dibawa gerobak ke pasar dan langsung dibayar; rak jual di toko bisa dibeli
+  tokoh lain. Keduanya bisa diserahkan ke pengelola otomatis.
+- **The Guild 1:** ada profesi pedagang tanpa bengkel, hanya gudang, dengan dagang jarak jauh ke kota lain.
+- **Pengawal:** sampai empat tentara bayaran per gerobak di The Guild 2. Di Renaissance, tentara bayaran
+  menjadi profesi kelas Rogue.
 
 ### Gelar, politik, dan hukum
 - Gelar dibeli di balai kota: rakyat jelata -> warga -> patricius -> bangsawan. [A]

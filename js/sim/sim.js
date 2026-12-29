@@ -1,5 +1,5 @@
 // Inti simulasi: tanpa DOM dan tanpa three.js. State adalah JSON biasa.
-import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, SLOTS, TIERS } from '../data/careers.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, PORTS, SLOTS, TIERS, tierName } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
 import { EPITHET, FEMALE, MALE } from '../data/names.js';
 import { HOUSES, LOTS, PLACES, PLAYER_HOUSE, findPath, pathLength } from './map.js';
@@ -8,7 +8,7 @@ import { isMoving, place, step, walkTo } from './move.js';
 import { pick, random } from './rng.js';
 import { isMaster, newKnowledge, ratePerson, ratePlayer, reached } from './skill.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const DAY_START = 300; // 05.00
 export const DAY_END = 1380; // 23.00
 export const WORK_START = 390; // 06.30
@@ -19,11 +19,11 @@ export const PORTER_WAGE = 12;
 export const LIVING = 12;
 export const ATTRS = ['raga', 'cekatan', 'nalar', 'tutur', 'niaga'];
 export const ATTR_POINTS = 12;
-const TOWNSFOLK = 60;
+const FOLK_PER_TIER = 3; // warga per jenjang di setiap bidang
 const FULL_DAY = 590; // menit hadir yang dihitung sebagai satu hari penuh
 const PASAR = PLACES.pasar.node;
 
-const newLedger = () => ({ gaji: 0, sampingan: 0, warung: 0, pasar: 0, loak: 0, bahan: 0, upah: 0, pesangon: 0, hidup: 0, pajak: 0, bangunan: 0, lain: 0 });
+const newLedger = () => ({ gaji: 0, sampingan: 0, warung: 0, pasar: 0, dagang: 0, pesanan: 0, loak: 0, bahan: 0, upah: 0, pesangon: 0, hidup: 0, pajak: 0, bangunan: 0, lain: 0 });
 const newToday = () => ({ minutes: 0, good: 0, bad: 0, progress: 0, turn: 0 });
 const walker = (node, speed) => ({ node, path: [], leg: 0, dist: 0, speed });
 const home = HOUSES[PLAYER_HOUSE].node;
@@ -34,7 +34,7 @@ export { isMaster, ratePerson, ratePlayer, reached };
 export function newGame({ name = 'Tirta', wangsa = 'Segara', body = 0, colour = 0, attrs = {}, seed = 1, difficulty = 'sedang' } = {}) {
   const state = {
     version: SAVE_VERSION, rng: seed >>> 0, round: 1, minute: DAY_START, difficulty, money: DIFFICULTY[difficulty].money, fame: 10,
-    news: 0, event: null, eventAt: 0, nextId: 1, over: false, shops: [], people: [], market: {}, log: [], history: [],
+    news: 0, event: null, eventAt: 0, nextId: 1, over: false, shops: [], people: [], market: {}, orders: [], log: [], history: [],
     ledger: newLedger(), done: {},
     player: {
       ...walker(home, 0), name, wangsa, body, colour, know: newKnowledge(), job: null, focus: 'belajar', evening: null, absent: 0,
@@ -44,29 +44,42 @@ export function newGame({ name = 'Tirta', wangsa = 'Segara', body = 0, colour = 
   state.player.speed = 2.5 + 0.15 * state.player.attrs.raga;
   for (const g of MARKET_GOODS) state.market[g] = GOODS[g].market;
 
-  const homes = HOUSES.map((_, i) => i).filter((i) => i !== PLAYER_HOUSE);
   const fields = Object.keys(FIELDS);
-  for (let i = 0; i < TOWNSFOLK; i++) {
-    const sex = i % 2, at = homes[(i * 7) % homes.length];
-    state.people.push({
-      ...walker(HOUSES[at].node, 2.4 + random(state) * 0.5), id: state.nextId++, body: sex,
-      name: `${pick(state, sex ? FEMALE : MALE)} ${pick(state, EPITHET)}`, home: at,
-      field: fields[i % 4], tier: 1 + (Math.floor(i / 4) % CRAFT_TIERS), exp: Math.round(25 + random(state) * 70),
-      job: null, post: pick(state, ['pasar', 'pasar', 'dermaga', 'dermaga', 'balai']),
-      shift: Math.floor(random(state) * 40), goal: 'rumah', ate: 0, wait: 0,
-    });
-  }
-  for (const [lot, { owner, field }] of Object.entries(LOTS)) {
-    if (!owner) continue;
-    const shop = addShop(state, lot, owner);
-    for (let tier = 1; tier <= CRAFT_TIERS; tier++) {
-      const p = state.people.find((q) => !q.job && q.field === field && q.tier === tier);
-      p.job = { shop: shop.id, tier };
-    }
-  }
+  for (let i = 0; i < fields.length * CRAFT_TIERS * FOLK_PER_TIER; i++) addPerson(state, fields[i % fields.length], 1 + (Math.floor(i / fields.length) % CRAFT_TIERS), i);
+  for (const [lot, { owner }] of Object.entries(LOTS)) if (owner) openEmployer(state, lot);
   scheduleEvent(state);
   log(state, `${name} tiba di Bandar Tirtawangi dan menumpang di rumah kerabat.`);
   return state;
+}
+
+const HOMES = HOUSES.map((_, i) => i).filter((i) => i !== PLAYER_HOUSE);
+function addPerson(state, field, tier, i) {
+  const sex = i % 2, at = HOMES[(i * 7) % HOMES.length];
+  state.people.push({
+    ...walker(HOUSES[at].node, 2.4 + random(state) * 0.5), id: state.nextId++, body: sex,
+    name: `${pick(state, sex ? FEMALE : MALE)} ${pick(state, EPITHET)}`, home: at,
+    field, tier, exp: Math.round(25 + random(state) * 70),
+    job: null, post: pick(state, ['pasar', 'pasar', 'dermaga', 'dermaga', 'balai']),
+    shift: Math.floor(random(state) * 40), goal: 'rumah', ate: 0, wait: 0,
+  });
+}
+function openEmployer(state, lot) {
+  const { owner, field } = LOTS[lot], shop = addShop(state, lot, owner);
+  for (let tier = 1; tier <= CRAFT_TIERS; tier++) state.people.find((q) => !q.job && q.field === field && q.tier === tier).job = { shop: shop.id, tier };
+}
+
+/** Simpanan versi 2 belum mengenal bidang Saudagar, pesanan, dan pelayaran. */
+export function upgradeSave(s) {
+  if (s.version !== 2) return s;
+  for (const g of MARKET_GOODS) s.market[g] ??= GOODS[g].market;
+  s.ledger = { ...newLedger(), ...s.ledger };
+  s.orders = [];
+  s.player.know = { ...newKnowledge(), ...s.player.know };
+  for (const b of s.shops) Object.assign(b, { hoard: [], route: 'muara', ships: [] });
+  for (let i = 0; i < CRAFT_TIERS * FOLK_PER_TIER; i++) addPerson(s, 'dagang', 1 + (i % CRAFT_TIERS), s.people.length);
+  openEmployer(s, 'gudangRatna');
+  s.version = SAVE_VERSION;
+  return s;
 }
 
 export function log(state, text, tone = '') {
@@ -91,17 +104,24 @@ const playerJob = (state, b, tier) => state.player.job?.shop === b.id && (!tier 
 export const staffed = (state, b, tier) => crewOf(state, b, tier).length + (playerJob(state, b, tier) ? 1 : 0);
 export const shopCost = (state, field, level = 1) => Math.round(FIELDS[field].cost * (level === 1 ? 1 : 1.3) * (1 - 0.02 * state.player.attrs.niaga));
 /** Batas stok barang jadi, supaya barang mahal tidak menumpuk. */
-export const limitOf = (good) => (GOODS[good].meal ? (GOODS[good].meal === 'jamuan' ? 4 : 18) : clamp(Math.round(160 / GOODS[good].base), 3, 36));
+export const limitOf = (good) => (GOODS[good].meal ? (GOODS[good].meal === 'jamuan' ? 4 : 18) : GOODS[good].export ? 8 : clamp(Math.round(160 / GOODS[good].base), 3, 36));
 
 function addShop(state, lot, owner = null) {
   const { field, node } = LOTS[lot];
   const b = {
-    id: state.nextId++, field, lot, node, owner, level: 1, stock: {}, work: {}, off: [], hold: [], price: 'wajar',
+    id: state.nextId++, field, lot, node, owner, level: 1, stock: {}, work: {}, off: recipesOf(field).filter((r) => RECIPES[r].extra), hold: [], price: 'wajar',
+    hoard: [], route: 'muara', ships: [],
     served: 0, missed: 0, good: 0, bad: 0, swapped: false,
     porter: { ...walker(node, 2.8), trip: null },
   };
   state.shops.push(b);
   return b;
+}
+
+/** Uang yang boleh dipakai belanja: sisakan upah, tetapi jangan sampai produksi berhenti karena terlalu hemat. */
+const reserveOf = (state, b) => crewOf(state, b).reduce((s, p) => s + wageOf(state, p), PORTER_WAGE + LIVING);
+function budgetOf(state, b) {
+  return Math.floor(Math.max(0, state.money - reserveOf(state, b), state.money * 0.3));
 }
 
 /** Kebutuhan bahan dari jenjang yang terisi: cukup untuk sekitar setengah hari kerja. */
@@ -144,7 +164,7 @@ function learn(state, field, tier) {
   know[field][at - 1] = Math.min(100, before + gain);
   if (know[field][at - 1] >= 100) {
     state.done.penuh = (state.done.penuh ?? 0) + 1;
-    log(state, at < TIERS.length ? `Keahlian ${TIERS[at - 1].name} ${FIELDS[field].name} penuh. Anda pantas menjadi ${TIERS[at].name}.` : `Anda menguasai seluk-beluk mengelola usaha ${FIELDS[field].name}.`, 'untung');
+    log(state, at < TIERS.length ? `Keahlian ${tierName(field, at)} ${FIELDS[field].name} penuh. Anda pantas menjadi ${tierName(field, at + 1)}.` : `Anda menguasai seluk-beluk mengelola usaha ${FIELDS[field].name}.`, 'untung');
   }
 }
 
@@ -158,7 +178,7 @@ function workForEmployer(state, b, tier) {
     if (today.progress >= recipe.labour) {
       today.progress -= recipe.labour;
       today.turn++;
-      for (let i = 0; i < Object.values(recipe.out)[0]; i++) { if (random(state) < r.defect) today.bad++; else today.good++; }
+      for (let i = 0; i < (Object.values(recipe.out)[0] ?? 1); i++) { if (random(state) < r.defect) today.bad++; else today.good++; }
     }
   } else {
     const crew = crewOf(state, b);
@@ -204,6 +224,8 @@ function advance(state, b, tier, labour, defect) {
       const recipe = nextRecipe(state, b, tier);
       if (!recipe) return;
       for (const [g, n] of Object.entries(RECIPES[recipe].in)) b.stock[g] -= n;
+      state.money -= RECIPES[recipe].cost;
+      state.ledger.bahan += RECIPES[recipe].cost;
       work = b.work[tier] = { recipe, done: 0 };
     }
     const recipe = RECIPES[work.recipe], used = Math.min(left, recipe.labour - work.done);
@@ -215,11 +237,91 @@ function advance(state, b, tier, labour, defect) {
         if (random(state) < defect) {
           b.bad++;
           state.ledger.loak += GOODS[g].base * 0.2;
-        } else { b.good++; b.stock[g] = (b.stock[g] ?? 0) + 1; }
+        } else { b.good++; keep(state, b, g); }
       }
+    }
+    if (recipe.coin) {
+      const failed = random(state) < defect, paid = Math.round(recipe.coin * (failed ? 0.4 : 1));
+      if (failed) b.bad++; else b.good++;
+      state.money += paid;
+      state.ledger.dagang += paid;
     }
     b.work[tier] = null;
   }
+}
+
+// ---------- Pesanan borongan ----------
+export const orderOf = (state, b) => state.orders.find((o) => o.shop === b.id);
+/** Barang jadi masuk ke pesanan yang sedang dikerjakan, sisanya ke gudang. */
+function keep(state, b, good) {
+  const o = orderOf(state, b);
+  if (!o?.taken || o.good !== good) { b.stock[good] = (b.stock[good] ?? 0) + 1; return; }
+  if (++o.done < o.qty) return;
+  state.orders.splice(state.orders.indexOf(o), 1);
+  state.money += o.pay;
+  state.ledger.pesanan += o.pay;
+  state.fame = clamp(state.fame + 1.5, 0, 100);
+  log(state, `Pesanan ${o.qty} ${GOODS[o.good].name.toLowerCase()} selesai. +${o.pay} kepeng.`, 'untung');
+}
+function newOrders(state) {
+  for (const b of ownShops(state)) {
+    if (orderOf(state, b) || random(state) > 0.45) continue;
+    const list = recipesOf(b.field).filter((r) => {
+      const { tier, out } = RECIPES[r], [g] = Object.keys(out);
+      return g && tier > 1 && !GOODS[g].export && !b.off.includes(r) && staffed(state, b, tier);
+    });
+    if (!list.length) continue;
+    const [good] = Object.keys(RECIPES[pick(state, list)].out), { base } = GOODS[good];
+    const qty = clamp(Math.round((120 + random(state) * 140) / base), 1, 14);
+    state.orders.push({ shop: b.id, good, qty, done: 0, pay: Math.round(qty * base * 1.4), due: state.round + 1, taken: false });
+  }
+}
+/** Tawaran yang tidak diambil hilang; pesanan yang terlambat hanya dibayar harga biasa untuk barang yang sudah jadi. */
+function closeOrders(state, notes) {
+  state.orders = state.orders.filter((o) => {
+    if (!o.taken) return false;
+    if (state.round < o.due) return true;
+    const paid = Math.round(o.done * GOODS[o.good].base * 0.8);
+    state.money += paid;
+    state.ledger.pesanan += paid;
+    state.fame = clamp(state.fame - 3, 0, 100);
+    notes.push(`Pesanan ${GOODS[o.good].name.toLowerCase()} terlambat: ${o.done} dari ${o.qty} selesai.`);
+    return false;
+  });
+}
+
+// ---------- Pelayaran ----------
+/** Kapal yang tiba dibayar, lalu peti yang siap berangkat malam ini. */
+function sail(state, b, notes) {
+  b.ships = b.ships.filter((s) => {
+    const port = PORTS[s.port];
+    if (state.round < s.due) return true;
+    if (!s.late && random(state) < s.risk) {
+      s.late = true;
+      s.due++;
+      notes.push(`Kapal dari ${port.name} tertahan angin dan terlambat satu ronde.`);
+      return true;
+    }
+    const hurt = random(state) < port.loss, paid = Math.round(s.value * (hurt ? 0.4 : 1));
+    if (hurt) notes.push(`Badai merusak sebagian muatan ke ${port.name}.`);
+    state.money += paid;
+    state.ledger.dagang += paid;
+    log(state, `Kapal kembali dari ${port.name}. +${paid} kepeng.`, 'untung');
+    return false;
+  });
+  const crates = Object.keys(b.stock).filter((g) => GOODS[g].export && b.stock[g] > 0);
+  let route = b.route, port = PORTS[route];
+  // Pelayaran jauh menahan modal. Kalau kas tidak cukup untuk upah selama itu, Nakhoda memilih rute terdekat.
+  if (port?.rounds > 1 && state.money < reserveOf(state, b) * 1.4 * port.rounds) { route = 'muara'; port = PORTS.muara; }
+  if (!port || !crates.length || !staffed(state, b, CRAFT_TIERS)) return;
+  const count = crates.reduce((n, g) => n + b.stock[g], 0);
+  const value = Math.round(crates.reduce((v, g) => v + b.stock[g] * GOODS[g].base, 0) * port.price * (1 + 0.01 * state.player.attrs.niaga));
+  for (const g of crates) b.stock[g] = 0;
+  const advance = Math.round(value * 0.4); // uang muka dari pembeli peti
+  state.money += advance;
+  state.ledger.dagang += advance;
+  b.ships.push({ port: route, count, value: value - advance, due: state.round + port.rounds, late: false, risk: !port.wind || port.wind === seasonOf(state) ? port.delay : port.against });
+  log(state, `${count} peti berlayar ke ${port.name}. Uang muka +${advance} kepeng.`);
 }
 
 /** Resep yang stok hasilnya paling tipis dibanding batasnya. */
@@ -227,8 +329,10 @@ function nextRecipe(state, b, tier) {
   let best = null, low = 1;
   for (const r of recipesOf(b.field, tier)) {
     if (b.off.includes(r)) continue;
-    const { in: inputs, out } = RECIPES[r], [good, n] = Object.entries(out)[0];
-    const fill = (b.stock[good] ?? 0) / Math.max(limitOf(good), needOf(state, b, good));
+    const { in: inputs, out, cost } = RECIPES[r], [good, n] = Object.entries(out)[0] ?? [null, 0], o = orderOf(state, b);
+    // Pesanan didahulukan; pekerjaan yang langsung menghasilkan uang dipilih bergantian.
+    const fill = !good ? random(state) * 0.9 : o?.taken && o.good === good ? -1 : (b.stock[good] ?? 0) / Math.max(limitOf(good), needOf(state, b, good));
+    if (cost && cost > budgetOf(state, b)) continue;
     if (fill >= low || stored(b) + n > capOf(b)) continue;
     if (Object.entries(inputs).some(([g, k]) => (b.stock[g] ?? 0) < k)) continue;
     best = r;
@@ -238,19 +342,30 @@ function nextRecipe(state, b, tier) {
 }
 
 // ---------- Kuli angkut ----------
+/** Timbunan: dibeli saat harga di bawah 90% harga biasa, dilepas saat di atas 110%. */
+export const hoardLimit = (b, good) => clamp(Math.round(600 / GOODS[good].base), 6, 50) * b.level;
+const ratio = (state, good) => price(state, good) / GOODS[good].base;
 function planTrip(state, b) {
   const need = needs(state, b), carry = 18 + 10 * (b.level - 1) + state.player.attrs.raga, load = {}, wants = {};
+  const trader = b.field === 'dagang';
   let space = carry;
-  const sellable = goodsOf(b.field).filter((g) => !GOODS[g].meal && !b.hold.includes(g))
+  const sellable = [...new Set([...goodsOf(b.field), ...Object.keys(b.stock)])]
+    .filter((g) => MARKET_GOODS.includes(g) && !b.hold.includes(g) && (!b.hoard.includes(g) || ratio(state, g) >= 1.1))
     .map((g) => [g, (b.stock[g] ?? 0) - Math.ceil(need[g] ?? 0)]).filter(([, n]) => n > 0).sort((x, y) => GOODS[y[0]].base - GOODS[x[0]].base);
   for (const [g, n] of sellable) { const k = Math.min(n, space); if (k > 0) { load[g] = k; space -= k; } }
   let room = Math.min(carry, capOf(b) - stored(b));
   for (const [g, n] of Object.entries(need)) {
     const maker = madeBy(b.field, g), have = b.stock[g] ?? 0;
-    if (maker && !b.off.includes(maker) && staffed(state, b, RECIPES[maker].tier) && have > n * 0.3) continue; // sebagian besar dibuat sendiri
-    if (have > n * 0.6 || room <= 0) continue;
+    if (maker && !b.off.includes(maker) && staffed(state, b, RECIPES[maker].tier) && ((trader && RECIPES[maker].tier > 1) || have > n * 0.3)) continue; // sebagian besar dibuat sendiri
+    if (have > n * 0.6 || room <= 0 || (trader && ratio(state, g) > 1.2)) continue; // saudagar tidak membeli kemahalan
     wants[g] = Math.min(Math.ceil(n - have), room);
     room -= wants[g];
+  }
+  if (state.money > reserveOf(state, b) * 2.5) for (const g of b.hoard) {
+    const n = Math.min(hoardLimit(b, g) - (b.stock[g] ?? 0), room);
+    if (n < 3 || wants[g] || ratio(state, g) > 0.9) continue;
+    wants[g] = n;
+    room -= n;
   }
   const value = Object.entries(load).reduce((s, [g, n]) => s + n * GOODS[g].base, 0);
   if (!Object.keys(wants).length && value < 45) return null;
@@ -271,25 +386,30 @@ function porterArrives(state, b) {
   }
   if (trip.kind === 'pasar') {
     let income = 0;
-    for (const [g, n] of Object.entries(trip.load)) income += sell(state, g, n);
+    const sold = {}, left = {};
+    for (const [g, n] of Object.entries(trip.load)) {
+      const before = state.market[g];
+      income += sell(state, g, n, b.hoard.includes(g) ? GOODS[g].base * 1.04 : 0);
+      sold[g] = Math.round(state.market[g] - before);
+      if (n > sold[g]) left[g] = n - sold[g];
+    }
     if (income) {
-      const list = Object.entries(trip.load).map(([g, n]) => `${n} ${GOODS[g].name.toLowerCase()}`).join(', ');
+      const list = Object.entries(sold).filter(([, n]) => n).map(([g, n]) => `${n} ${GOODS[g].name.toLowerCase()}`).join(', ');
       state.money += income;
       state.ledger.pasar += income;
       log(state, `Terjual di pasar: ${list}. +${income} kepeng.`, 'untung');
     }
-    trip.load = {};
-    const reserve = crewOf(state, b).reduce((s, p) => s + wageOf(state, p), PORTER_WAGE + LIVING);
-    // Sisakan uang untuk upah, tetapi jangan sampai produksi berhenti karena terlalu hemat.
-    const budget = Math.max(0, state.money - reserve, state.money * 0.3);
+    trip.load = left;
+    const budget = budgetOf(state, b);
     let spent = 0;
     for (const [g, n] of Object.entries(trip.wants)) {
-      const { got, cost } = buy(state, g, n, budget - spent);
+      const thrifty = b.hoard.includes(g) && (b.stock[g] ?? 0) >= needOf(state, b, g) * 0.6;
+      const { got, cost } = buy(state, g, n, budget - spent, thrifty ? GOODS[g].base * 0.98 : b.field === 'dagang' ? GOODS[g].base * 1.3 : 0);
       if (!got) continue;
       state.money -= cost;
       state.ledger.bahan += cost;
       spent += cost;
-      trip.load[g] = got;
+      trip.load[g] = (trip.load[g] ?? 0) + got;
     }
   } else {
     const from = shopById(state, trip.from);
@@ -422,7 +542,7 @@ export function tick(state) {
 export function netWorth(state) {
   let total = state.money;
   for (const b of ownShops(state)) {
-    total += FIELDS[b.field].cost * (b.level === 1 ? 1 : 2.3);
+    total += FIELDS[b.field].cost * (b.level === 1 ? 1 : 2.3) + b.ships.reduce((v, s) => v + s.value, 0);
     for (const [g, n] of Object.entries(b.stock)) total += GOODS[g].base * n;
   }
   return Math.round(total);
@@ -430,6 +550,7 @@ export function netWorth(state) {
 
 function endRound(state) {
   const { player, ledger: l } = state, own = ownShops(state), rules = difficultyOf(state);
+  const notes = [], spoiled = {}, quit = [];
   for (const b of own) {
     const { porter } = b;
     while (porter.trip) {
@@ -437,18 +558,19 @@ function endRound(state) {
       porterArrives(state, b);
     }
     place(porter, b.node);
+    sail(state, b, notes);
   }
+  closeOrders(state, notes);
   l.gaji = salary(state);
   l.sampingan = Math.round(l.sampingan);
   l.loak = Math.round(l.loak);
   l.hidup = LIVING;
   l.upah = own.reduce((sum, b) => sum + PORTER_WAGE + crewOf(state, b).reduce((s, p) => s + wageOf(state, p), 0), 0);
-  const business = l.warung + l.pasar + l.loak - l.bahan - l.upah - l.pesangon;
+  const business = l.warung + l.pasar + l.dagang + l.pesanan + l.loak - l.bahan - l.upah - l.pesangon;
   l.pajak = Math.round(Math.max(0, business) * rules.tax) + own.reduce((s, b) => s + 4 * b.level, 0);
   state.money += l.gaji + l.sampingan + l.loak - l.hidup - l.upah - l.pajak;
   const profit = l.gaji + l.sampingan + business - l.hidup - l.pajak + l.lain;
 
-  const notes = [], spoiled = {}, quit = [];
   for (const b of own) {
     for (const g of Object.keys(b.stock)) {
       const lost = Math.ceil(b.stock[g] * (GOODS[g].spoil ?? 0));
@@ -491,6 +613,7 @@ function endRound(state) {
   flow(state, 6);
   state.news = random(state) < 0.35 ? 0 : 1 + Math.floor(random(state) * (NEWS.length - 1));
   scheduleEvent(state);
+  newOrders(state);
   log(state, `Ronde ${state.round}: ${NEWS[state.news].text}`);
   report.news = NEWS[state.news].text;
   return report;
@@ -532,7 +655,7 @@ export const COMMANDS = {
     player.absent = 0;
     state.done.kerja = true;
     state.done.jenjang = Math.max(state.done.jenjang ?? 0, tier);
-    log(state, raised ? `Anda naik menjadi ${TIERS[tier - 1].name} di ${shopName(b)}.` : `Anda diterima sebagai ${TIERS[tier - 1].name} di ${shopName(b)}.`, 'untung');
+    log(state, raised ? `Anda naik menjadi ${tierName(field, tier)} di ${shopName(b)}.` : `Anda diterima sebagai ${tierName(field, tier)} di ${shopName(b)}.`, 'untung');
     goToWork(state);
     return ok;
   },
@@ -603,7 +726,7 @@ export const COMMANDS = {
     if (staffed(state, b, tier) >= slotsOf(b, tier)) return no('Jenjang ini sudah penuh.');
     p.job = { shop: b.id, tier };
     state.done.rekrut = true;
-    log(state, `${p.name} mulai bekerja sebagai ${TIERS[tier - 1].name}.`);
+    log(state, `${p.name} mulai bekerja sebagai ${tierName(b.field, tier)}.`);
     return ok;
   },
   fire(state, { person }) {
@@ -621,11 +744,11 @@ export const COMMANDS = {
     if (!b || b.owner) return no('Orang ini tidak bekerja untuk Anda.');
     const next = p.job.tier + 1;
     if (p.exp < 100 || p.job.tier !== p.tier || next > CRAFT_TIERS) return no('Keahliannya belum cukup untuk naik.');
-    if (staffed(state, b, next) >= slotsOf(b, next)) return no(`Tempat ${TIERS[next - 1].name} masih terisi.`);
+    if (staffed(state, b, next) >= slotsOf(b, next)) return no(`Tempat ${tierName(b.field, next)} masih terisi.`);
     p.tier = next;
     p.exp = 0;
     p.job.tier = next;
-    log(state, `${p.name} naik menjadi ${TIERS[next - 1].name}.`, 'untung');
+    log(state, `${p.name} naik menjadi ${tierName(b.field, next)}.`, 'untung');
     return ok;
   },
   /** Sebagai Pengelola: ganti satu bawahan per ronde dengan pelamar terbaik. */
@@ -654,6 +777,26 @@ export const COMMANDS = {
   setPrice(state, { id, level }) {
     if (!Object.hasOwn(PRICE_LEVELS, level)) return no('Harga tidak dikenal.');
     shopById(state, id).price = level;
+    return ok;
+  },
+  toggleHoard(state, { id, good }) {
+    const b = shopById(state, id), i = b.hoard.indexOf(good);
+    if (b.owner || b.field !== 'dagang' || !MARKET_GOODS.includes(good)) return no('Barang ini tidak bisa ditimbun.');
+    if (i < 0 && b.hoard.length >= 4) return no('Gudang hanya bisa menimbun empat macam barang.');
+    if (i < 0) b.hoard.push(good); else b.hoard.splice(i, 1);
+    return ok;
+  },
+  setRoute(state, { id, port }) {
+    if (port !== 'tahan' && !Object.hasOwn(PORTS, port)) return no('Tujuan tidak dikenal.');
+    shopById(state, id).route = port;
+    return ok;
+  },
+  takeOrder(state, { id }) {
+    const b = shopById(state, id), o = orderOf(state, b);
+    if (!o || o.taken) return no('Tidak ada tawaran.');
+    o.taken = true;
+    // Stok yang sudah ada langsung dipakai.
+    while ((b.stock[o.good] ?? 0) > 0 && o.done < o.qty) { b.stock[o.good]--; keep(state, b, o.good); }
     return ok;
   },
   setDifficulty(state, { level }) {

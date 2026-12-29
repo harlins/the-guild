@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Trade field (Saudagar): buy cheaply from ships, sort spices, win contracts and send crates to three
+  ports with seasonal winds, delays and storms. Warehouses can hoard up to four goods.
+- Bulk orders for your own shops, paid in one sum when finished on time.
+- **Lewati hari** button (key L) that skips to the end of the day at any time.
+- Recommended working capital shown before buying a shop. Saves from the career release carry over.
 - Careers: start poor, apply for work in four fields (Tani, Kuliner, Jamu, Pandai Besi) and climb six
   tiers from Buruh to Pengelola. Skill is tracked per field and tier.
 - Gathering areas on the map (forest, mountain slope, iron mine) and recipes with up to four inputs.

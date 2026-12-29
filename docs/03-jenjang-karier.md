@@ -1,6 +1,6 @@
 # Jenjang karier
 
-Aturan yang berlaku sejak Tahap 2A, ditambah rancangan tahap berikutnya (ditandai **Nanti**). Angka
+Aturan yang berlaku sampai Tahap 2B-1, ditambah rancangan tahap berikutnya (ditandai **Nanti**). Angka
 berasal dari simulasi tingkat Sedang dan masih bisa disetel.
 
 ## 1. Alur
@@ -11,7 +11,7 @@ berasal dari simulasi tingkat Sedang dan masih bisa disetel.
 4. **Pengelola milik orang lain.** Mengganti satu bawahan tiap ronde; upah mengikuti mutu tim.
 5. **Pemilik.** Beli usaha (biasanya ronde 10-14), isi tempat kerja sendiri, lalu rekrut pekerja.
 6. **Juragan. Nanti:** angkat pengelola untuk usaha sendiri, lalu belajar bidang lain.
-7. **Politik. Nanti:** terbuka bertahap (bagian 7).
+7. **Politik. Nanti:** terbuka bertahap (bagian 9).
 
 Satu ronde = 1 hari game = 6 bulan usia. Usaha boleh dibeli tanpa keahlian asalkan uangnya cukup.
 
@@ -26,6 +26,7 @@ Satu ronde = 1 hari game = 6 bulan usia. Usaha boleh dibeli tanpa keahlian asalk
 | 5 Ahli | 150 | 3 | Benih unggul | Tumpeng kecil | Jamu bugar | Keris |
 | 6 Pengelola | 210 | 3 | Orang dan mutu | sama | sama | sama |
 
+Saudagar memakai upah dan lama belajar yang sama dengan sebutan sendiri (bagian 6).
 Lama belajar adalah perkiraan dasar; bakat Nalar dan cara kerja mengubahnya. **Nanti:** Tenun, Lontar.
 
 ## 3. Tempat mengumpulkan bahan
@@ -36,6 +37,7 @@ Lama belajar adalah perkiraan dasar; bakat Nalar dan cara kerja mengubahnya. **N
 | Hutan | Kuliner | Kayu |
 | Lereng gunung | Jamu | Kunyit, kencur, madu, akar wangi |
 | Tambang besi | Pandai Besi | Bijih besi, batu pamor |
+| Dermaga | Saudagar | Garam, lada, pala (dibeli murah dari kapal) |
 
 Buruh berjalan ke tempat itu setiap pagi. **Nanti:** persediaan di tiap tempat menipis dan pulih,
 sehingga saingan ikut berebut.
@@ -63,15 +65,47 @@ Dicatat per bidang dan per jenjang, 0-100, dan bertambah dengan bekerja.
 Barang cacat tetap memakan bahan dan hanya laku sebagian kecil harga. Panel menampilkan perkiraan
 hasil dan cacat sebelum pemain mengisi tempat kerja.
 
-## 6. Usaha dan pekerja
+## 6. Saudagar
+
+Saudagar tidak membuat barang. Untungnya dari selisih harga, dan risikonya modal yang tertahan.
+
+| Jenjang | Tugas |
+|---|---|
+| 1 Kuli Angkut | Memborong garam, lada, dan pala dari kapal di dermaga |
+| 2 Penjaja | Menjual eceran keliling kampung |
+| 3 Juru Timbang | Memilah lada dan pala menjadi rempah pilihan |
+| 4 Juru Tawar | Kontrak bekal dan perlengkapan kapal |
+| 5 Nakhoda | Menyiapkan peti dan melayarkannya |
+| 6 Pengelola | Orang dan modal |
+
+| Tujuan | Lama | Harga peti | Angin searah | Risiko badai |
+|---|---|---|---|---|
+| Muara Kencana | 1 ronde | 100% | selalu | - |
+| Karang Wangi | 2 ronde | 118% | musim kemarau | 5% |
+| Pulau Seroja | 3 ronde | 140% | musim hujan | 15% |
+
+- Pembeli membayar 40% di muka, sisanya saat kapal kembali. Melawan angin, separuh kapal terlambat
+  satu ronde. Badai menghilangkan 60% sisa pembayaran.
+- Kalau kas tidak cukup untuk upah selama pelayaran, kapal otomatis memakai rute terdekat.
+- **Timbun:** paling banyak empat barang. Dibeli di bawah 90% harga biasa, dilepas di atas 110%.
+- Kontrak perlengkapan dan peti jamu mati sejak awal karena butuh modal lebih besar.
+
+## 7. Pesanan borongan
+
+Usaha sendiri kadang mendapat tawaran pesanan pada pagi hari, dibayar 40% di atas harga dasar.
+Barang yang baru jadi langsung masuk ke pesanan. Batasnya besok malam; terlambat berarti barang yang
+sudah jadi dibayar murah dan nama baik turun. Tawaran boleh diabaikan.
+
+## 8. Usaha dan pekerja
 
 - **Satu usaha per bidang.** Usaha tumbuh lewat peningkatan bangunan.
 - Tempat kerja tingkat 1: dua Buruh dan satu untuk tiap jenjang 2-5. Jenjang kosong berarti bahannya
   dibeli kuli di pasar.
+- Panel kavling menampilkan modal kerja yang dianjurkan di luar harga usaha.
 - Pelamar punya jenjang, keahlian, dan upah yang berbeda. Pekerja belajar dan bisa dinaikkan.
 - **Nanti:** sifat pekerja, tawar-menawar upah, penjualan usaha, dan Pengelola dengan anggaran.
 
-## 7. Syarat politik (Nanti)
+## 9. Syarat politik (Nanti)
 
 | Jabatan | Bidang dikuasai |
 |---|---|
@@ -82,7 +116,7 @@ hasil dan cacat sebelum pemain mengisi tempat kerja.
 
 "Dikuasai" berarti keahlian Ahli penuh.
 
-## 8. Jenjang Penyamun (Nanti)
+## 10. Jenjang Penyamun (Nanti)
 
 Penyamun tidak melamar dan tidak digaji. Ia diajak, mendapat **bagian hasil**, dan naik karena
 **kepercayaan gerombolan**, bukan karena jam kerja.
@@ -100,14 +134,38 @@ Penyamun tidak melamar dan tidak digaji. Ia diajak, mendapat **bagian hasil**, d
 - Pekerjaan malam bisa dijalani sambil punya pekerjaan siang, dengan risiko ketahuan majikan.
 - Semua tindakan meninggalkan kemungkinan bukti yang dipakai dalam sidang (Tahap 4).
 
-## 9. Hari kerja
+## 11. Pengawal (Nanti, dibuat bersama Penyamun)
+
+Pengawal adalah lawan Penyamun: Saudagar mengirim barang, Penyamun mengincarnya, Pengawal menjaganya.
+
+**Disewa:** 0-4 pengawal per kiriman, atau penjaga untuk gudang. Biayanya mengurangi laba dan menurunkan
+peluang dirampok, sehingga hanya sepadan untuk barang mahal.
+
+**Karier dan usaha sendiri** dengan Rumah Jaga:
+
+| Jenjang | Tugas |
+|---|---|
+| 1 Peronda | Keliling kampung pada malam hari |
+| 2 Penjaga Gudang | Mencegah pencurian di usaha klien |
+| 3 Pengawal Kiriman | Mengiringi kuli dan pedagang |
+| 4 Pelacak | Mencari bukti dan persembunyian Penyamun |
+| 5 Kepala Regu | Memimpin pengawalan besar dan penyergapan |
+| 6 Pengelola | Kontrak, orang, dan upah |
+
+- Penghasilan dari kontrak dan hadiah kota. Ukurannya **Kepercayaan klien**.
+- Boleh menerima suap atau membocorkan rute; kalau ketahuan, kepercayaan hancur.
+- Bentrokan diputuskan otomatis dari jumlah, keahlian, dan perlengkapan. Pandai Besi memasok alatnya.
+- Menjadi jalur menuju jabatan Kepala Penjaga.
+
+## 12. Hari kerja
 
 - Berangkat otomatis pagi hari, bekerja 06.30-17.00. Mangkir dua kali berturut-turut berarti dipecat.
 - Cara kerja: **Rajin** (hasil), **Teliti** (sedikit cacat), **Belajar** (keahlian).
-- Kejadian singkat memberi pilihan. **Lewati sampai pulang** mempercepat waktu.
+- Kejadian singkat memberi pilihan. **Lewati sampai pulang** mempercepat waktu, dan
+  **Lewati hari** di bilah atas berlaku juga untuk pemilik yang tidak bekerja.
 - Malam bebas: memikul muatan di dermaga memberi uang, berada di pasar menaikkan nama baik.
 
-## 10. Bakat
+## 13. Bakat
 
 | Bakat | Kegunaan |
 |---|---|
@@ -117,6 +175,6 @@ Penyamun tidak melamar dan tidak digaji. Ia diajak, mendapat **bagian hasil**, d
 | Tutur | Gaji lebih baik, pekerja lebih murah, nama baik |
 | Niaga | Biaya lapak dan harga usaha lebih rendah |
 
-## 11. Simpanan lama
+## 14. Simpanan lama
 
-Simpanan sebelum Tahap 2A tidak bisa dilanjutkan. Berkasnya disimpan dan bisa diunduh di layar awal.
+Simpanan sejak Tahap 2A dilanjutkan otomatis. Simpanan sebelumnya tidak bisa. Berkasnya disimpan dan bisa diunduh di layar awal.

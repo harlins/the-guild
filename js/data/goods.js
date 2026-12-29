@@ -1,6 +1,6 @@
 import { TIERS } from './careers.js';
 
-// Barang. Yang punya `meal` hanya dijual di warung; sisanya diperdagangkan di pasar.
+// Barang. Yang punya `meal` hanya dijual di warung, `export` hanya lewat kapal; sisanya diperdagangkan di pasar.
 export const GOODS = {
   padi: { name: 'Padi', base: 3 }, kelapa: { name: 'Kelapa', base: 4 }, jahe: { name: 'Jahe', base: 6 },
   kayu: { name: 'Kayu', base: 3 }, ikan: { name: 'Ikan asin', base: 5 },
@@ -10,13 +10,16 @@ export const GOODS = {
   pisau: { name: 'Pisau', base: 27 }, cangkul: { name: 'Cangkul', base: 82 }, keris: { name: 'Keris', base: 235 },
   kunyit: { name: 'Kunyit', base: 5 }, kencur: { name: 'Kencur', base: 6 }, madu: { name: 'Madu', base: 12 }, akar: { name: 'Akar wangi', base: 8 },
   bubuk: { name: 'Bubuk kunyit', base: 17 }, berasKencur: { name: 'Beras kencur', base: 13 }, pegal: { name: 'Jamu pegal', base: 46 }, bugar: { name: 'Jamu bugar', base: 135 },
+  garam: { name: 'Garam', base: 4 }, lada: { name: 'Lada', base: 24 }, pala: { name: 'Pala', base: 36 }, rempah: { name: 'Rempah pilihan', base: 54 },
+  petiRempah: { name: 'Peti rempah', base: 320, export: true }, petiObat: { name: 'Peti jamu', base: 205, export: true },
   wedang: { name: 'Wedang jahe', base: 8, meal: 'minum', spoil: 0.6 }, kue: { name: 'Kue beras', base: 9, meal: 'makan', spoil: 0.2 },
   nasi: { name: 'Nasi bakul', base: 14, meal: 'makan', spoil: 0.35 }, tumpeng: { name: 'Tumpeng kecil', base: 52, meal: 'jamuan', spoil: 0.3 },
 };
-export const MARKET_GOODS = Object.keys(GOODS).filter((g) => !GOODS[g].meal);
+export const MARKET_GOODS = Object.keys(GOODS).filter((g) => !GOODS[g].meal && !GOODS[g].export);
 for (const g of MARKET_GOODS) GOODS[g].market = Math.min(160, Math.max(14, Math.round(900 / GOODS[g].base)));
 
-const R = (field, tier, name, inputs, out) => ({ field, tier, name, in: inputs, out });
+// `cost`: uang yang dibayar saat mulai; `coin`: uang yang diterima saat selesai; `extra`: mati sampai pemain menyalakannya.
+const R = (field, tier, name, inputs, out, { cost = 0, coin = 0, extra = false } = {}) => ({ field, tier, name, in: inputs, out, cost, coin, extra });
 export const RECIPES = {
   padi: R('tani', 1, 'Panen padi', {}, { padi: 4 }),
   kelapa: R('tani', 1, 'Petik kelapa', {}, { kelapa: 3 }),
@@ -49,10 +52,21 @@ export const RECIPES = {
   pisau: R('besi', 3, 'Tempa pisau', { besi: 1, kayu: 1 }, { pisau: 2 }),
   cangkul: R('besi', 4, 'Tempa cangkul', { besi: 2, kayu: 1 }, { cangkul: 1 }),
   keris: R('besi', 5, 'Tempa keris', { besi: 3, pamor: 1, kayu: 2, arang: 1 }, { keris: 1 }),
+
+  garam: R('dagang', 1, 'Borong garam dari kapal', {}, { garam: 6 }, { cost: 17 }),
+  lada: R('dagang', 1, 'Borong lada dari kapal', {}, { lada: 2 }, { cost: 36 }),
+  pala: R('dagang', 1, 'Borong pala dari kapal', {}, { pala: 1 }, { cost: 26 }),
+  jajaDapur: R('dagang', 2, 'Jaja garam dan gula', { garam: 3, gula: 1 }, {}, { coin: 29 }),
+  jajaLada: R('dagang', 2, 'Jaja lada keliling', { lada: 1 }, {}, { coin: 36 }),
+  rempah: R('dagang', 3, 'Pilah dan timbang rempah', { lada: 2, pala: 1 }, { rempah: 2 }),
+  kontrakBekal: R('dagang', 4, 'Kontrak bekal kapal', { beras: 4, garam: 3, ikan: 2 }, {}, { coin: 84 }),
+  kontrakAlat: R('dagang', 4, 'Kontrak perlengkapan kapal', { pisau: 2, minyak: 1 }, {}, { coin: 108, extra: true }),
+  petiRempah: R('dagang', 5, 'Siapkan peti rempah', { rempah: 4, kayu: 2 }, { petiRempah: 1 }),
+  petiObat: R('dagang', 5, 'Siapkan peti jamu', { pegal: 2, madu: 2, kayu: 1 }, { petiObat: 1 }, { extra: true }),
 };
 const valueOf = (list) => Object.entries(list).reduce((sum, [g, n]) => sum + GOODS[g].base * n, 0);
 // Lama kerja diturunkan dari nilai tambah, supaya semua resep pada satu jenjang sama menguntungkannya.
-for (const r of Object.values(RECIPES)) r.labour = Math.round((valueOf(r.out) - valueOf(r.in)) / TIERS[r.tier - 1].worth);
+for (const r of Object.values(RECIPES)) r.labour = Math.round((valueOf(r.out) + r.coin - valueOf(r.in) - r.cost) / TIERS[r.tier - 1].worth);
 
 export const PRICE_LEVELS = { murah: 0.85, wajar: 1.1, mahal: 1.35 };
 
@@ -66,6 +80,10 @@ export const NEWS = [
   { text: 'Panen raya di pedalaman. Padi murah musim ini.', good: 'padi', supply: 1.7 },
   { text: 'Lahan baru dibuka di selatan. Cangkul dicari petani.', good: 'cangkul', demand: 1.8 },
   { text: 'Ada hajatan di balai kota. Warga lebih gemar jajan.', appetite: 0.6 },
+  { text: 'Kapal rempah merapat. Lada melimpah di pasar.', good: 'lada', supply: 1.8 },
+  { text: 'Saudagar seberang memborong pala.', good: 'pala', demand: 1.8 },
+  { text: 'Tambak garam gagal panen. Garam sulit dicari.', good: 'garam', supply: 0.5 },
+  { text: 'Kiriman besi dari seberang tiba. Harga besi jatuh.', good: 'besi', supply: 1.7 },
 ];
 
 // Tingkat kesulitan. `pay`: upah pemain sebagai pekerja; `wage`: upah yang dibayar pemain;

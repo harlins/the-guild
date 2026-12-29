@@ -24,6 +24,20 @@ test('simpanan di tengah hari berlanjut persis sama', () => {
   assert.deepEqual(a, b);
 });
 
+test('simpanan versi 2 dilanjutkan dengan bidang Saudagar', () => {
+  const text = readFileSync(new URL('./fixtures/simpanan-v2.json', import.meta.url), 'utf8'), old = JSON.parse(text), s = parse(text);
+  assert.equal(old.version, 2);
+  assert.equal(s.version, S.SAVE_VERSION);
+  for (const k of ['money', 'round', 'minute', 'fame']) assert.equal(s[k], old[k]);
+  assert.deepEqual(s.player.know.tani, old.player.know.tani);
+  assert.equal(S.crewOf(s, S.employerOf(s, 'dagang')).length, 5);
+  assert.deepEqual(parse(JSON.stringify(s)), s);
+  assert.ok(S.command(s, 'apply', { field: 'dagang' }).ok);
+  skip(s, 3000);
+  assert.deepEqual(parse(JSON.stringify(s)), s);
+  assert.throws(() => parse(JSON.stringify({ ...old, shops: null })), /rusak/);
+});
+
 test('simpanan rusak atau dari aturan lama ditolak', () => {
   assert.throws(() => parse('bukan json'));
   assert.throws(() => parse('null'));
@@ -35,6 +49,7 @@ test('simpanan rusak atau dari aturan lama ditolak', () => {
     (s) => { mine(s).stock.emas = 5; }, (s) => { s.people[1].job = { shop: 9999, tier: 1 }; }, (s) => { delete s.market.beras; }, (s) => { s.news = 77; },
     (s) => { s.log = [null]; }, (s) => { s.difficulty = 'toString'; }, (s) => { s.player.know.tani = [1]; }, (s) => { s.player.job.tier = 9; },
     (s) => { s.event = 55; }, (s) => { s.shops.shift(); }, (s) => { mine(s).work[1] = { recipe: 'emas', done: 0 }; }, (s) => { s.people[2].exp = 500; },
+    (s) => { mine(s).route = 'bulan'; }, (s) => { mine(s).hoard = ['nasi']; }, (s) => { mine(s).ships = [{ port: 'muara' }]; }, (s) => { s.orders = [{ shop: 1 }]; },
   ];
   for (const f of breakIt) { const s = midGame(); f(s); assert.throws(() => parse(JSON.stringify(s)), f.toString()); }
 });

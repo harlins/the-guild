@@ -1,5 +1,5 @@
 // Panel DOM. Struktur digambar ulang saat berubah; angka hidup diperbarui lewat `live`.
-import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, SLOTS, TIERS } from '../data/careers.js';
+import { CRAFT_TIERS, EVENTS, FIELDS, FOCUS, PORTS, SLOTS, TIERS, tierName } from '../data/careers.js';
 import { DIFFICULTY, GOODS, MARKET_GOODS, NEWS, RECIPES } from '../data/goods.js';
 import { LOTS, PLACES } from '../sim/map.js';
 import { fee, price } from '../sim/market.js';
@@ -47,7 +47,7 @@ export function createUI(app) {
   // ---------- Karier ----------
   function careerPanel() {
     const { state } = app, { player } = state, { job } = player, shop = job && S.shopById(state, job.shop);
-    const nodes = [heading('Karier', shop ? `${TIERS[job.tier - 1].name} di ${S.shopName(shop)}` : 'Belum bekerja')];
+    const nodes = [heading('Karier', shop ? `${tierName(shop.field, job.tier)} di ${S.shopName(shop)}` : 'Belum bekerja')];
     if (shop) nodes.push(jobSection(shop, job));
     else nodes.push(h('p', {}, 'Pilih bidang di bawah dan lamar pekerjaan. Buruh diterima tanpa pengalaman. Sambil menunggu, memikul muatan di Dermaga memberi sedikit uang.'));
     nodes.push(h('section', {}, h('h3', {}, 'Keahlian'), Object.entries(FIELDS).map(([field, def]) => {
@@ -55,9 +55,9 @@ export function createUI(app) {
       const wage = Math.round(TIERS[top - 1].wage * S.difficultyOf(state).pay);
       return h('div', { class: 'field' },
         h('div', { class: 'field-head' }, h('strong', {}, def.name), here && job.tier === top ? h('span', { class: 'muted' }, 'Tempat kerja Anda')
-          : seekWork(field, here ? `Naik jadi ${TIERS[top - 1].name}` : `Lamar ${TIERS[top - 1].name}`)),
+          : seekWork(field, here ? `Naik jadi ${tierName(field, top)}` : `Lamar ${tierName(field, top)}`)),
         h('small', {}, `${S.shopName(employer)} · upah ${wage}/ronde · ${def.about}`),
-        h('div', { class: 'ladder' }, TIERS.map((t, i) => h('div', { class: i + 1 === top ? 'now-tier' : '' }, meter(() => levels[i] / 100, `${t.name} ${def.name}`), h('small', {}, t.name)))));
+        h('div', { class: 'ladder' }, TIERS.map((_, i) => h('div', { class: i + 1 === top ? 'now-tier' : '' }, meter(() => levels[i] / 100, `${tierName(field, i + 1)} ${def.name}`), h('small', {}, tierName(field, i + 1))))));
     })));
     return nodes;
   }
@@ -73,7 +73,7 @@ export function createUI(app) {
     };
     return h('section', {},
       h('p', { class: 'now' }, live(status)),
-      h('p', {}, `Keahlian ${TIERS[Math.min(job.tier, top) - 1].name}: `, live(() => `${Math.floor(levels[Math.min(job.tier, top) - 1])}%`)),
+      h('p', {}, `Keahlian ${tierName(shop.field, Math.min(job.tier, top))}: `, live(() => `${Math.floor(levels[Math.min(job.tier, top) - 1])}%`)),
       meter(() => levels[Math.min(job.tier, top) - 1] / 100, 'Keahlian'),
       h('p', { class: job.tier > top ? 'down' : 'muted' }, live(() => `Hasil ${percent(rate().out)}, cacat ${percent(rate().defect)}${job.tier > top ? '. Jenjang ini di atas keahlian Anda.' : ''}`)),
       own ? null : h('p', { class: 'muted' }, 'Upah hari ini: ', live(() => num(S.salary(state))), ' kepeng'),
@@ -93,7 +93,7 @@ export function createUI(app) {
       h('p', { class: 'muted' }, shop.swapped ? 'Pergantian ronde ini sudah dipakai.' : 'Upah Anda mengikuti mutu mereka. Boleh mengganti satu orang setiap ronde.'),
       h('ul', { class: 'rows' }, S.crewOf(state, shop).sort((a, b) => a.job.tier - b.job.tier).map((p) => {
         const best = S.applicants(state, shop, p.job.tier)[0];
-        return h('li', {}, h('span', {}, p.name, h('small', {}, `${TIERS[p.job.tier - 1].name} · hasil ${percent(S.ratePerson(p, shop.field, p.job.tier).out)}`)),
+        return h('li', {}, h('span', {}, p.name, h('small', {}, `${tierName(shop.field, p.job.tier)} · hasil ${percent(S.ratePerson(p, shop.field, p.job.tier).out)}`)),
           !shop.swapped && best && h('button', { class: 'small', onclick: () => act('replace', { person: p.id, by: best.id }) }, `Ganti (${percent(S.ratePerson(best, shop.field, p.job.tier).out)})`));
       })));
   }
@@ -101,21 +101,22 @@ export function createUI(app) {
   // ---------- Usaha ----------
   function lotPanel(id) {
     const { state } = app, lot = LOTS[id], def = FIELDS[lot.field], levels = state.player.know[lot.field], top = S.reached(levels);
-    const crew = TIERS.slice(0, CRAFT_TIERS).reduce((sum, t) => sum + t.wage, 0);
+    const crew = TIERS.slice(0, CRAFT_TIERS).reduce((sum, t) => sum + t.wage, 0), modal = S.shopCost(state, lot.field) + def.capital;
     return [heading(lot.name, `Kavling kosong · ${def.name}`), h('p', {}, def.about),
-      h('p', {}, top > 1 ? `Keahlian Anda di bidang ini: ${TIERS[top - 1].name}.` : 'Anda belum punya keahlian di bidang ini. Kalau mengisi tempat kerja sendiri, hasilnya sangat buruk.'),
-      h('p', { class: 'muted' }, `Satu tempat kerja untuk tiap jenjang, dua untuk Buruh. Tim lengkap meminta sekitar ${num(crew)} kepeng per ronde, jadi sisakan modal untuk upah dan bahan.`),
+      h('p', {}, top > 1 ? `Keahlian Anda di bidang ini: ${tierName(lot.field, top)}.` : 'Anda belum punya keahlian di bidang ini. Kalau mengisi tempat kerja sendiri, hasilnya sangat buruk.'),
+      h('p', { class: 'muted' }, `Satu tempat kerja untuk tiap jenjang, dua untuk ${tierName(lot.field, 1)}. Tim lengkap meminta sekitar ${num(crew)} kepeng per ronde.`),
+      h('p', { class: state.money < modal ? 'down' : 'muted' }, `Sebaiknya punya sekitar ${num(modal)} kepeng sebelum membeli: harga usaha ditambah ${num(def.capital)} untuk upah dan bahan hari pertama.`),
       h('button', { class: 'primary', onclick: () => act('buyShop', { lot: id }) }, `Beli ${def.shops[0].toLowerCase()} · ${num(S.shopCost(state, lot.field))} kepeng`)];
   }
 
   function employerPanel(b) {
     const { state } = app, { job, know } = state.player, top = S.reached(know[b.field]), here = job?.shop === b.id;
     return [heading(S.shopName(b), `${FIELDS[b.field].name} · milik ${b.owner}`), h('p', {}, FIELDS[b.field].about),
-      here && job.tier === top ? h('p', {}, `Anda bekerja di sini sebagai ${TIERS[top - 1].name}.`)
-        : h('button', { class: 'primary', onclick: () => { if (act('apply', { field: b.field }).ok) app.select('karier'); } }, `${here ? 'Minta naik menjadi' : 'Lamar sebagai'} ${TIERS[top - 1].name}`),
+      here && job.tier === top ? h('p', {}, `Anda bekerja di sini sebagai ${tierName(b.field, top)}.`)
+        : h('button', { class: 'primary', onclick: () => { if (act('apply', { field: b.field }).ok) app.select('karier'); } }, `${here ? 'Minta naik menjadi' : 'Lamar sebagai'} ${tierName(b.field, top)}`),
       h('div', { class: 'actions' }, goTo(b.node)),
       h('section', {}, h('h3', {}, 'Pekerjaan di sini'), h('ul', { class: 'rows' }, TIERS.map((t, i) => h('li', {},
-        h('span', {}, t.name, h('small', {}, i < CRAFT_TIERS ? S.recipesOf(b.field, i + 1).map((r) => RECIPES[r].name).join(', ') : 'Mengatur orang dan mutu')),
+        h('span', {}, tierName(b.field, i + 1), h('small', {}, i < CRAFT_TIERS ? S.recipesOf(b.field, i + 1).map((r) => RECIPES[r].name).join(', ') : 'Mengatur orang dan mutu')),
         h('span', { class: 'muted' }, `${num(t.wage * S.difficultyOf(state).pay)}/ronde`)))))];
   }
 
@@ -125,11 +126,11 @@ export function createUI(app) {
     const slots = S.slotsOf(b, tier), free = slots - S.staffed(state, b, tier), self = S.playerRate(state, b.field, tier);
     const person = (p, button) => {
       const r = S.ratePerson(p, b.field, tier), wage = S.wageFor(state, tier, p.exp);
-      return h('li', {}, h('span', {}, p.name, h('small', { class: r.gap ? 'down' : '' }, `${TIERS[p.tier - 1].name}, keahlian ${Math.round(p.exp)}% · hasil ${percent(r.out)}, cacat ${percent(r.defect)} · ${wage}/ronde`)), button);
+      return h('li', {}, h('span', {}, p.name, h('small', { class: r.gap ? 'down' : '' }, `${tierName(b.field, p.tier)}, keahlian ${Math.round(p.exp)}% · hasil ${percent(r.out)}, cacat ${percent(r.defect)} · ${wage}/ronde`)), button);
     };
-    return h('section', {}, h('h3', {}, `${tier}. ${TIERS[tier - 1].name} `, h('span', { class: 'muted' }, `${slots - free}/${slots}`)),
+    return h('section', {}, h('h3', {}, `${tier}. ${tierName(b.field, tier)} `, h('span', { class: 'muted' }, `${slots - free}/${slots}`)),
       h('p', { class: 'now' }, live(() => (b.work[tier] ? RECIPES[b.work[tier].recipe].name : S.staffed(state, b, tier) ? 'Menunggu jam kerja, bahan, atau stok berkurang' : 'Kosong'))),
-      meter(() => (b.work[tier] ? b.work[tier].done / RECIPES[b.work[tier].recipe].labour : 0), `Kemajuan ${TIERS[tier - 1].name}`),
+      meter(() => (b.work[tier] ? b.work[tier].done / RECIPES[b.work[tier].recipe].labour : 0), `Kemajuan ${tierName(b.field, tier)}`),
       h('ul', { class: 'rows' },
         mine && h('li', {}, h('span', {}, 'Anda sendiri', h('small', { class: self.gap ? 'down' : '' }, `hasil ${percent(self.out)}, cacat ${percent(self.defect)}`)), h('button', { class: 'small', onclick: () => act('resign') }, 'Kosongkan')),
         crew.map((p) => person(p, p.exp >= 100 && tier < CRAFT_TIERS && p.tier === tier
@@ -141,14 +142,46 @@ export function createUI(app) {
       free > 0 && hiring === tier && h('ul', { class: 'rows' }, S.applicants(state, b, tier).map((p) => person(p, h('button', { class: 'small', onclick: () => { hiring = 0; act('hire', { id: b.id, person: p.id, tier }); } }, 'Rekrut')))),
       h('details', {}, h('summary', {}, 'Resep'), S.recipesOf(b.field, tier).map((r) => h('label', { class: 'recipe' },
         h('input', { type: 'checkbox', checked: !b.off.includes(r), onchange: () => S.command(state, 'toggleRecipe', { id: b.id, recipe: r }) }),
-        h('span', {}, RECIPES[r].name, h('small', {}, `${list(RECIPES[r].in) || 'tanpa bahan'} → ${list(RECIPES[r].out)}`))))));
+        h('span', {}, RECIPES[r].name, h('small', {}, `${[list(RECIPES[r].in), RECIPES[r].cost && `${RECIPES[r].cost} kepeng`].filter(Boolean).join(' + ') || 'tanpa bahan'} → ${list(RECIPES[r].out) || `${RECIPES[r].coin} kepeng`}`))))));
   }
+
+  // ---------- Pesanan, pelayaran, timbunan ----------
+  function offer(b) {
+    const { state } = app, o = S.orderOf(state, b);
+    if (!o) return null;
+    const goods = `${o.qty} ${GOODS[o.good].name.toLowerCase()}`;
+    return h('div', { class: 'offer' }, o.taken
+      ? [h('p', {}, `${S.shopName(b)}: `, live(() => `${o.done} dari ${goods}`), `, dibayar ${num(o.pay)} kepeng. ${o.due <= state.round ? 'Batasnya malam ini.' : 'Batasnya besok malam.'}`), meter(() => o.done / o.qty, 'Kemajuan pesanan')]
+      : [h('p', {}, `${S.shopName(b)}: pesanan ${goods}, dibayar ${num(o.pay)} kepeng sekaligus. Batasnya besok malam. Kalau terlambat, nama baik turun.`),
+        h('button', { class: 'small', onclick: (e) => { const box = e.target.closest('.offer'); if (act('takeOrder', { id: b.id }).ok) box.replaceChildren(h('p', {}, `Pesanan ${goods} diterima.`)); } }, 'Terima pesanan')]);
+  }
+  function voyageSection(b) {
+    const { state } = app, wind = S.seasonOf(state), port = PORTS[b.route];
+    const about = (p) => `${p.rounds} ronde, harga ${percent(p.price)}. ${!p.wind ? 'Aman di segala musim.' : p.wind === wind ? 'Angin sedang searah.' : 'Melawan angin, separuh kapal terlambat.'}${p.loss ? ` Risiko badai ${percent(p.loss)}.` : ''}`;
+    return h('section', {}, h('h3', {}, 'Pelayaran'),
+      h('p', { class: 'muted' }, `Peti dari ${tierName(b.field, CRAFT_TIERS)} berangkat setiap malam. Pembeli membayar 40% di muka, sisanya saat kapal kembali. Kalau kas menipis, kapal memilih rute terdekat.`),
+      segmented('Tujuan', { ...Object.fromEntries(Object.entries(PORTS).map(([k, p]) => [k, p.name])), tahan: 'Tahan' }, b.route, (p) => act('setRoute', { id: b.id, port: p })),
+      h('p', {}, port ? about(port) : 'Peti disimpan di gudang sampai Anda memilih tujuan.'),
+      b.ships.length > 0 && h('ul', { class: 'rows' }, b.ships.map((v) => h('li', {}, h('span', {}, PORTS[v.port].name, h('small', {}, `${v.count} peti${v.late ? ', terlambat' : ''} · kembali ${v.due <= state.round ? 'malam ini' : `malam ronde ${v.due}`}`)), h('span', {}, `+${num(v.value)}`)))));
+  }
+  function hoardSection(b) {
+    const { state } = app;
+    return h('details', { open: hoarding, ontoggle: (e) => { hoarding = e.target.open; } }, h('summary', {}, `Timbun barang (${b.hoard.length}/4)`),
+      h('p', { class: 'muted' }, 'Kuli membeli saat harga di bawah 90% harga biasa dan menjual saat di atas 110%. Pilih paling banyak empat.'),
+      MARKET_GOODS.map((g) => h('label', { class: 'recipe' },
+        h('input', { type: 'checkbox', checked: b.hoard.includes(g), disabled: !b.hoard.includes(g) && b.hoard.length >= 4, onchange: () => act('toggleHoard', { id: b.id, good: g }) }),
+        h('span', {}, GOODS[g].name, h('small', {}, live(() => `harga ${percent(price(state, g) / GOODS[g].base)} dari biasa, stok ${num(b.stock[g] ?? 0)}`))))));
+  }
+  let hoarding = false;
 
   function shopPanel(b) {
     const { state } = app, next = b.level < SLOTS.length;
     const where = () => { const { trip } = b.porter; return !trip ? 'Kuli menunggu di tempat.' : trip.back ? 'Kuli sedang pulang.' : trip.kind === 'pasar' ? 'Kuli menuju pasar.' : 'Kuli mengambil bahan dari usaha Anda yang lain.'; };
     return [heading(S.shopName(b), `${FIELDS[b.field].name} · milik Anda · tingkat ${b.level}`),
       h('div', { class: 'actions' }, goTo(b.node), h('span', { class: 'muted' }, live(() => `Hari ini ${b.good} baik, ${b.bad} cacat`))),
+      state.money < 60 && h('p', { class: 'down' }, 'Kas hampir habis, jadi bahan tidak terbeli. Bekerja pada orang lain lewat Karier akan menambah modal.'),
+      offer(b),
+      b.field === 'dagang' && voyageSection(b),
       b.field === 'kuliner' && h('section', {}, h('h3', {}, 'Harga jual'),
         segmented('Harga jual', { murah: 'Murah', wajar: 'Wajar', mahal: 'Mahal' }, b.price, (level) => act('setPrice', { id: b.id, level })),
         h('p', {}, live(() => `Hari ini ${b.served} tamu dilayani${b.missed ? `, ${b.missed} pulang karena menu habis` : ''}.`))),
@@ -156,9 +189,10 @@ export function createUI(app) {
       h('section', {}, h('h3', {}, 'Gudang dan kuli angkut'), h('p', { class: 'now' }, live(where)),
         h('p', { class: 'muted' }, live(() => `Terisi ${num(S.stored(b))}/${S.capOf(b)}. Kuli membeli bahan yang kurang dan menjual kelebihan. Centang Tahan supaya tidak dijual.`)),
         h('table', {}, h('thead', {}, h('tr', {}, ['Barang', 'Stok', 'Harga', 'Tahan'].map((t) => h('th', {}, t)))),
-          h('tbody', {}, S.goodsOf(b.field).map((g) => h('tr', {}, h('th', { scope: 'row' }, GOODS[g].name), h('td', {}, live(() => num(b.stock[g] ?? 0))),
-            h('td', {}, GOODS[g].meal ? 'di warung' : live(() => price1(price(state, g)))),
-            h('td', {}, !GOODS[g].meal && h('input', { type: 'checkbox', checked: b.hold.includes(g), 'aria-label': `Tahan ${GOODS[g].name}`, onchange: () => S.command(state, 'toggleHold', { id: b.id, good: g }) }))))))),
+          h('tbody', {}, [...new Set([...S.goodsOf(b.field), ...b.hoard])].map((g) => h('tr', {}, h('th', { scope: 'row' }, GOODS[g].name), h('td', {}, live(() => num(b.stock[g] ?? 0))),
+            h('td', {}, GOODS[g].meal ? 'di warung' : GOODS[g].export ? 'lewat kapal' : live(() => price1(price(state, g)))),
+            h('td', {}, !GOODS[g].meal && !GOODS[g].export && h('input', { type: 'checkbox', checked: b.hold.includes(g), 'aria-label': `Tahan ${GOODS[g].name}`, onchange: () => S.command(state, 'toggleHold', { id: b.id, good: g }) }))))))),
+      b.field === 'dagang' && h('section', {}, hoardSection(b)),
       next && h('section', {}, h('h3', {}, `Tingkatkan menjadi ${FIELDS[b.field].shops[1]}`), h('p', {}, 'Tempat kerja bertambah, gudang dua kali lebih besar, dan kerja sedikit lebih cepat.'),
         h('button', { class: 'primary', onclick: () => act('upgrade', { id: b.id }) }, `Tingkatkan · ${num(S.shopCost(state, b.field, 2))} kepeng`))];
   }
@@ -178,7 +212,7 @@ export function createUI(app) {
         h('p', { class: 'muted' }, `Biaya lapak ${price1(fee(state) * 100)}% pada setiap jual dan beli.`)];
     }
     const about = {
-      dermaga: 'Kapal dari bandar lain berlabuh di sini. Berdirilah di dermaga di luar jam kerja untuk memikul muatan dan mendapat sedikit kepeng.',
+      dermaga: 'Kapal dari bandar lain berlabuh di sini. Kuli Angkut memborong garam, lada, dan pala langsung dari kapal. Berdirilah di dermaga di luar jam kerja untuk memikul muatan dan mendapat sedikit kepeng.',
       balai: 'Tempat derajat dan jabatan kota diputuskan. Dibuka pada tahap berikutnya.',
       tambang: 'Buruh pandai besi menggali bijih besi dan mencari batu pamor di sini.',
       hutan: 'Buruh dapur mencari kayu bakar di sini.',
@@ -191,7 +225,7 @@ export function createUI(app) {
     const { state, selected } = app;
     const shop = state.shops.find((q) => q.lot === selected), { player } = state;
     const key = JSON.stringify([selected, state.round, player.job, player.focus, state.difficulty, Object.values(player.know).map(S.reached), hiring,
-      shop && [shop.level, shop.price, shop.swapped, state.people.filter((p) => p.job?.shop === shop.id).map((p) => [p.id, p.job.tier, p.exp >= 100])]]);
+      shop && [shop.level, shop.price, shop.swapped, shop.route, shop.hoard, shop.ships.length, state.orders.find((o) => o.shop === shop.id)?.taken, state.money < 60, state.people.filter((p) => p.job?.shop === shop.id).map((p) => [p.id, p.job.tier, p.exp >= 100])]]);
     if (key === signature) return;
     const same = signature && JSON.parse(signature)[0] === selected, scroll = panel.scrollTop;
     signature = key;
@@ -213,7 +247,7 @@ export function createUI(app) {
   let goalKey = '', logKey = '';
   const activity = (s) => {
     if (isMoving(s.player)) return 'Berjalan';
-    if (S.playerWorking(s)) return TIERS[s.player.job.tier - 1].name;
+    if (S.playerWorking(s)) return tierName(S.shopById(s, s.player.job.shop).field, s.player.job.tier);
     if (s.player.node === PLACES.dermaga.node) return 'Memikul muatan';
     return s.player.node === PLACES.pasar.node ? 'Bergaul' : 'Senggang';
   };
@@ -271,7 +305,7 @@ export function createUI(app) {
     show(h('h2', {}, r.over ? 'Usaha Anda bangkrut' : five ? 'Lima ronde pertama' : `Ronde ${r.round} selesai`),
       r.over ? h('p', {}, `Utang melewati ${num(-S.difficultyOf(app.state).debt)} kepeng dan para penagih menyita semua usaha.`)
         : five ? h('p', {}, `Lebih dari dua tahun telah berlalu. Kekayaan Wangsa ${app.state.player.wangsa} kini ${num(r.worth)} kepeng.`) : null,
-      h('table', { class: 'ledger' }, h('tbody', {}, row('Upah Anda', l.gaji), row('Memikul muatan', l.sampingan), row('Penjualan warung', l.warung), row('Penjualan di pasar', l.pasar), row('Barang cacat', l.loak), row('Lain-lain', l.lain), row('Belanja bahan', -l.bahan), row('Upah pekerja', -l.upah), row('Pesangon', -l.pesangon), row('Pajak', -l.pajak), row('Biaya hidup', -l.hidup)),
+      h('table', { class: 'ledger' }, h('tbody', {}, row('Upah Anda', l.gaji), row('Memikul muatan', l.sampingan), row('Penjualan warung', l.warung), row('Penjualan di pasar', l.pasar), row('Kontrak dan pelayaran', l.dagang), row('Pesanan borongan', l.pesanan), row('Barang cacat', l.loak), row('Lain-lain', l.lain), row('Belanja bahan', -l.bahan), row('Upah pekerja', -l.upah), row('Pesangon', -l.pesangon), row('Pajak', -l.pajak), row('Biaya hidup', -l.hidup)),
         h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, r.profit < 0 ? 'Rugi' : 'Laba'), h('td', { class: r.profit < 0 ? 'down' : 'up' }, signed(r.profit))))),
       l.bangunan > 0 && h('p', { class: 'muted' }, `Di luar itu, ${num(l.bangunan)} kepeng dipakai untuk bangunan.`),
       r.good + r.bad > 0 && h('p', {}, `Hasil kerja: ${r.good} barang baik, ${r.bad} cacat.`),
@@ -280,6 +314,7 @@ export function createUI(app) {
       spoiled && h('p', {}, `Basi semalam: ${spoiled}.`),
       r.quit.length > 0 && h('p', { class: 'down' }, `Utang membuat pekerja resah. Bekerja pada orang lain bisa menambah modal. Yang pergi: ${r.quit.join(', ')}.`),
       app.state.history.length > 1 && chart(app.state.history),
+      !r.over && S.ownShops(app.state).filter((b) => S.orderOf(app.state, b) && !S.orderOf(app.state, b).taken).map(offer),
       r.news && h('p', { class: 'muted' }, `Kabar pagi: ${r.news}`),
       h('button', { class: 'primary', autofocus: true, onclick: () => { close(); onNext(); } }, r.over ? 'Mulai wangsa baru' : 'Mulai ronde berikutnya'));
   }
@@ -363,7 +398,7 @@ export function createUI(app) {
         h('li', {}, 'Lamar pekerjaan lewat Karier. Tokoh Anda berangkat kerja sendiri setiap pagi dan pulang pukul 17.00.'),
         h('li', {}, 'Klik tanah untuk berjalan. Klik label atau bangunan untuk melihat dan mengatur usaha.'),
         h('li', {}, 'Geser untuk memindah kamera, klik kanan atau dua jari untuk memutar, gulir untuk mendekat.'),
-        h('li', {}, 'Papan ketik: WASD kamera, spasi jeda, 1 sampai 3 kecepatan, F ke tokoh Anda, K karier.'),
+        h('li', {}, 'Papan ketik: WASD kamera, spasi jeda, 1 sampai 3 kecepatan, F ke tokoh Anda, K karier, L lewati hari.'),
         h('li', {}, 'Di luar jam kerja, berdiri di dermaga memberi uang dan berdiri di pasar menaikkan nama baik. Pilihan malam Anda diulang setiap hari.')));
   }
 

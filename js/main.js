@@ -10,7 +10,7 @@ const app = {
   state: newGame(), speed: 0, resume: 1, selected: null,
   select(id) { app.selected = id; ui.refresh(); },
   /** Mempercepat waktu sampai jam pulang, atau sampai akhir hari bila sudah lewat. */
-  skip() { app.skipTo = app.state.minute < WORK_END ? WORK_END : Infinity; if (!app.speed) setSpeed(app.resume); },
+  skip(wholeDay = false) { app.skipTo = !wholeDay && app.state.minute < WORK_END ? WORK_END : Infinity; if (!app.speed) setSpeed(app.resume); },
 };
 const ui = createUI(app);
 
@@ -86,6 +86,7 @@ $('file').addEventListener('change', async (e) => {
 
 $('speed').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setSpeed(Number(b.dataset.speed)); });
 $('menu').addEventListener('click', openMenu);
+$('skip').addEventListener('click', () => { if (!ui.isBusy()) app.skip(true); });
 $('career').addEventListener('click', () => app.select(app.selected === 'karier' ? null : 'karier'));
 $('me').addEventListener('click', () => world.focusPlayer());
 addEventListener('keydown', (e) => {
@@ -93,6 +94,7 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ' && !e.target.closest('button, summary')) { e.preventDefault(); setSpeed(app.speed ? 0 : app.resume); }
   else if (['1', '2', '3'].includes(e.key)) setSpeed([1, 2, 4][e.key - 1]);
   else if (e.key.toLowerCase() === 'f') world.focusPlayer();
+  else if (e.key.toLowerCase() === 'l') app.skip(true);
   else if (e.key.toLowerCase() === 'k') app.select(app.selected === 'karier' ? null : 'karier');
   else if (e.key === 'Escape') { if (app.selected) app.select(null); else openMenu(); }
 });

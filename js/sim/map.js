@@ -38,6 +38,7 @@ for (const s of [-1, 1]) {
 line([[-60, -28], [-68, -30], [-75, -31]], 2.6);
 line([[60, 4], [68, 5], [75, 6]], 2.6);
 line([[0, 62], [4, 69], [11, 75]], 2.6);
+for (const s of [-1, 1]) line([[0, -40], [6 * s, -41], [12 * s, -41]], 2.4);
 
 // x/z di sini adalah titik peta sebelum `warp`.
 export const PLACES = {
@@ -54,10 +55,12 @@ export const LOTS = {
   warungSari: { field: 'kuliner', owner: 'Mbok Sari', name: 'Warung Mbok Sari', x: -10, z: 11.5, node: id(-10, 4), spread: 2 },
   jamuKencana: { field: 'jamu', owner: 'Nyi Kencana', name: 'Rumah Jamu Nyi Kencana', x: 31, z: -20, node: id(30, -28), spread: 2 },
   bengkelRangga: { field: 'besi', owner: 'Ki Rangga', name: 'Bengkel Ki Rangga', x: -31, z: -20, node: id(-30, -28), spread: 2 },
+  gudangRatna: { field: 'dagang', owner: 'Nyi Ratna', name: 'Gudang Nyi Ratna', x: -12, z: -45.4, node: id(-12, -41), spread: 2 },
   lahanTani: { field: 'tani', name: 'Lahan timur', x: 46, z: 51, node: id(46, 50), spread: 6 },
   lahanKuliner: { field: 'kuliner', name: 'Kavling jalan besar', x: 10, z: 11.5, node: id(10, 4), spread: 2 },
   lahanJamu: { field: 'jamu', name: 'Kavling barat', x: -30, z: 11.5, node: id(-30, 4), spread: 2 },
   lahanBesi: { field: 'besi', name: 'Kavling timur', x: 30, z: 11.5, node: id(30, 4), spread: 2 },
+  lahanDagang: { field: 'dagang', name: 'Kavling dermaga', x: 12, z: -45.4, node: id(12, -41), spread: 2 },
 };
 
 export const HOUSES = [];
