@@ -20,6 +20,12 @@ test('simpanan di tengah hari berlanjut persis sama', () => {
   assert.deepEqual(a, b);
 });
 
+test('simpanan lama tanpa tingkat kesulitan dibuka sebagai Sedang', () => {
+  const s = midGame();
+  delete s.difficulty;
+  assert.equal(parse(JSON.stringify(s)).difficulty, 'sedang');
+});
+
 test('simpanan rusak ditolak', () => {
   assert.throws(() => parse('bukan json'));
   assert.throws(() => parse('null'));
@@ -27,7 +33,7 @@ test('simpanan rusak ditolak', () => {
   const breakIt = [
     (s) => { s.money = 'banyak'; }, (s) => { s.player.node = 'antah'; }, (s) => { s.people[0].home = 999; },
     (s) => { s.buildings[0].type = 'istana'; }, (s) => { s.buildings[0].stock.emas = 5; }, (s) => { s.people[1].job = 12345; },
-    (s) => { delete s.market.beras; }, (s) => { s.news = 77; }, (s) => { s.log = [null]; },
+    (s) => { delete s.market.beras; }, (s) => { s.news = 77; }, (s) => { s.log = [null]; }, (s) => { s.difficulty = 'toString'; },
   ];
   for (const f of breakIt) { const s = midGame(); f(s); assert.throws(() => parse(JSON.stringify(s)), f.toString()); }
 });

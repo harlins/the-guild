@@ -1,5 +1,5 @@
 // Inti simulasi: tanpa DOM dan tanpa three.js. State adalah JSON biasa.
-import { BUILDINGS, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
+import { BUILDINGS, DIFFICULTY, GOODS, MARKET_GOODS, NEWS, PRICE_LEVELS, RECIPES } from '../data/goods.js';
 import { EPITHET, FEMALE, MALE } from '../data/names.js';
 import { HOUSES, LOTS, PLACES, PLAYER_HOUSE, findPath, pathLength } from './map.js';
 import { buy, flow, price, sell } from './market.js';
@@ -13,9 +13,7 @@ export const WORK_START = 390;
 export const WORK_END = 1020;
 export const START_YEAR = 1450;
 export const YEARS_PER_ROUND = 2;
-export const START_MONEY = 750;
-export const DEBT_LIMIT = -300;
-export const QUIT_LIMIT = -100; // pekerja mulai pergi di bawah kas ini
+export const difficultyOf = (state) => DIFFICULTY[state.difficulty];
 export const PORTER_WAGE = 12;
 export const ATTRS = ['raga', 'cekatan', 'nalar', 'tutur', 'niaga'];
 export const ATTR_POINTS = 12;
@@ -26,9 +24,9 @@ const newLedger = () => ({ warung: 0, pasar: 0, bahan: 0, upah: 0, pesangon: 0, 
 const walker = (node, speed) => ({ node, path: [], leg: 0, dist: 0, speed });
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
-export function newGame({ name = 'Tirta', wangsa = 'Segara', body = 0, colour = 0, attrs = {}, seed = 1 } = {}) {
+export function newGame({ name = 'Tirta', wangsa = 'Segara', body = 0, colour = 0, attrs = {}, seed = 1, difficulty = 'sedang' } = {}) {
   const state = {
-    version: SAVE_VERSION, rng: seed >>> 0, round: 1, minute: DAY_START, money: START_MONEY, fame: 10,
+    version: SAVE_VERSION, rng: seed >>> 0, round: 1, minute: DAY_START, difficulty, money: DIFFICULTY[difficulty].money, fame: 10,
     news: 0, nextId: 1, over: false, buildings: [], people: [], market: {}, log: [], history: [],
     ledger: newLedger(), done: {},
     player: {
@@ -216,7 +214,7 @@ function chooseMeal(state, p) {
   const news = NEWS[state.news];
   const options = [{ goal: 'rumah', u: 1 }];
   const add = (goal, node, u) => options.push({ goal, node, u: u - pathLength(findPath(p.node, node)) / 70 + (news.appetite ?? 0) });
-  add('rival', PLACES.rival.node, 1.1);
+  add('rival', PLACES.rival.node, 1.1 + difficultyOf(state).rival);
   for (const b of state.buildings) {
     if (b.type !== 'warung' || !isOpen(state, b) || !menuOf(b).length) continue;
     const host = playerAt(state, b.node) ? 0.2 + 0.08 * state.player.attrs.tutur : 0;
@@ -323,7 +321,7 @@ function endRound(state) {
   state.ledger.upah = wages;
   const l = state.ledger;
   const before = l.warung + l.pasar - l.bahan - wages - l.pesangon;
-  l.pajak = Math.round(Math.max(0, before) * 0.1) + state.buildings.reduce((s, b) => s + 4 * b.level, 0);
+  l.pajak = Math.round(Math.max(0, before) * difficultyOf(state).tax) + state.buildings.reduce((s, b) => s + 4 * b.level, 0);
   state.money -= wages + l.pajak;
   const profit = before - l.pajak;
 
@@ -335,7 +333,7 @@ function endRound(state) {
     }
   }
   const quit = [];
-  if (state.money < QUIT_LIMIT) {
+  if (state.money < difficultyOf(state).quit) {
     for (const p of state.people) if (p.job && random(state) < 0.5) { p.job = null; quit.push(p.name); }
   }
   if (profit > 0) state.done.untung = true;
@@ -346,7 +344,7 @@ function endRound(state) {
     money: state.money, worth: netWorth(state),
   };
   state.history.push({ round: report.round, profit, money: state.money, worth: report.worth });
-  if (state.money < DEBT_LIMIT) { state.over = true; report.over = true; return report; }
+  if (state.money < difficultyOf(state).debt) { state.over = true; report.over = true; return report; }
 
   // Pagi berikutnya.
   state.round++;
@@ -367,7 +365,7 @@ function endRound(state) {
 }
 
 export const yearOf = (state) => START_YEAR + (state.round - 1) * YEARS_PER_ROUND;
-export const wageOf = (state, p) => Math.round(32 * p.skill * (1 - 0.02 * state.player.attrs.tutur));
+export const wageOf = (state, p) => Math.round(32 * difficultyOf(state).wage * p.skill * (1 - 0.02 * state.player.attrs.tutur));
 
 export function candidates(state) {
   const free = state.people.filter((p) => !p.job);
@@ -441,6 +439,14 @@ export const COMMANDS = {
   setPrice(state, { id, level }) {
     if (!(level in PRICE_LEVELS)) return no('Harga tidak dikenal.');
     buildingById(state, id).price = level;
+    return ok;
+  },
+  setDifficulty(state, { level }) {
+    if (!Object.hasOwn(DIFFICULTY, level)) return no('Tingkat kesulitan tidak dikenal.');
+    if (state.difficulty !== level) {
+      state.difficulty = level;
+      log(state, `Tingkat kesulitan diubah menjadi ${DIFFICULTY[level].name}.`);
+    }
     return ok;
   },
   sellNow(state, { id }) { buildingById(state, id).sellNow = true; return ok; },

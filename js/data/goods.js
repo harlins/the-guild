@@ -53,3 +53,10 @@ export const NEWS = [
   { text: 'Panen raya di pedalaman. Padi murah minggu ini.', good: 'padi', supply: 1.7 },
   { text: 'Ada hajatan di balai kota. Warga lebih gemar jajan.', appetite: 0.6 },
 ];
+
+// Tingkat kesulitan. `rival`: daya tarik tambahan warung pesaing; `debt`: batas bangkrut; `quit`: kas saat pekerja mulai pergi.
+export const DIFFICULTY = {
+  mudah: { name: 'Mudah', money: 1000, wage: 0.8, tax: 0.05, rival: -0.5, debt: -600, quit: -300, about: 'Upah dan pajak rendah, pesaing lemah, dan utang lebih longgar.' },
+  sedang: { name: 'Sedang', money: 750, wage: 1, tax: 0.1, rival: 0, debt: -300, quit: -100, about: 'Seimbang. Usaha yang diurus baik akan untung.' },
+  sulit: { name: 'Sulit', money: 600, wage: 1.25, tax: 0.18, rival: 0.5, debt: -200, quit: -50, about: 'Upah dan pajak tinggi, pesaing kuat, dan utang cepat berujung bangkrut.' },
+};

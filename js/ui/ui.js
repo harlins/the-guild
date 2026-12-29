@@ -1,5 +1,5 @@
 // Panel DOM. Struktur digambar ulang saat berubah; angka hidup diperbarui lewat `live`.
-import { BUILDINGS, GOODS, MARKET_GOODS, NEWS, RECIPES } from '../data/goods.js';
+import { BUILDINGS, DIFFICULTY, GOODS, MARKET_GOODS, NEWS, RECIPES } from '../data/goods.js';
 import { LOTS, PLACES } from '../sim/map.js';
 import { fee, price } from '../sim/market.js';
 import * as S from '../sim/sim.js';
@@ -214,7 +214,7 @@ export function createUI(app) {
     const spoiled = Object.entries(r.spoiled).map(([g, n]) => `${n} ${GOODS[g].name.toLowerCase()}`).join(', ');
     const five = app.state.history.length === 5 && !r.over;
     show(h('h2', {}, r.over ? 'Usaha Anda bangkrut' : five ? 'Lima ronde pertama' : `Ronde ${r.round} selesai`),
-      r.over ? h('p', {}, `Utang melewati ${num(-S.DEBT_LIMIT)} kepeng dan para penagih menyita semua usaha.`)
+      r.over ? h('p', {}, `Utang melewati ${num(-S.difficultyOf(app.state).debt)} kepeng dan para penagih menyita semua usaha.`)
         : five ? h('p', {}, `Sepuluh tahun telah berlalu. Kekayaan Wangsa ${app.state.player.wangsa} kini ${num(r.worth)} kepeng, termasuk bangunan dan stok.`) : null,
       h('table', { class: 'ledger' }, h('tbody', {}, row('Penjualan warung', l.warung), row('Penjualan di pasar', l.pasar), row('Belanja bahan', -l.bahan), row('Upah', -l.upah), row('Pesangon', -l.pesangon), row('Pajak', -l.pajak)),
         h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, r.profit < 0 ? 'Rugi' : 'Laba'), h('td', { class: r.profit < 0 ? 'down' : 'up' }, signed(r.profit))))),
@@ -227,7 +227,21 @@ export function createUI(app) {
       h('button', { class: 'primary', autofocus: true, onclick: () => { close(); onNext(); } }, r.over ? 'Mulai wangsa baru' : 'Mulai ronde berikutnya'));
   }
 
+  /** Pilihan Mudah/Sedang/Sulit dengan penjelasan di bawahnya. */
+  function difficultyPicker(current, onPick) {
+    const about = h('p', { class: 'muted', 'aria-live': 'polite' }, DIFFICULTY[current].about);
+    const buttons = Object.entries(DIFFICULTY).map(([level, d]) => h('button', { type: 'button', 'aria-pressed': String(level === current), onclick: () => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === d.name)));
+      about.textContent = d.about;
+      onPick(level);
+    } }, d.name));
+    return h('div', { class: 'stack' }, h('h3', {}, 'Tingkat kesulitan'),
+      h('div', { class: 'segmented', role: 'group', 'aria-label': 'Tingkat kesulitan' }, buttons), about);
+  }
+
   function create(onStart, onContinue) {
+    let difficulty = 'sedang';
+    const purse = h('span', {}, num(DIFFICULTY[difficulty].money));
     const attrs = Object.fromEntries(S.ATTRS.map((a) => [a, 2]));
     const about = { raga: 'berjalan lebih cepat', cekatan: 'bekerja lebih cepat sendiri', nalar: 'bangunan lebih murah', tutur: 'tamu, upah, dan nama baik', niaga: 'biaya lapak lebih rendah' };
     const left = () => S.ATTR_POINTS + 3 - Object.values(attrs).reduce((x, y) => x + y, 0);
@@ -248,17 +262,18 @@ export function createUI(app) {
       e.preventDefault();
       const f = new FormData(form);
       close();
-      onStart({ name: f.get('name').trim() || 'Tirta', wangsa: f.get('wangsa').trim() || 'Segara', body: Number(f.get('body')), colour: Number(f.get('colour')), attrs });
+      onStart({ name: f.get('name').trim() || 'Tirta', wangsa: f.get('wangsa').trim() || 'Segara', body: Number(f.get('body')), colour: Number(f.get('colour')), attrs, difficulty });
     } },
     h('div', { class: 'fields' },
       h('label', {}, 'Nama', h('input', { name: 'name', value: 'Tirta', maxLength: 20, required: true, autocomplete: 'off' })),
       h('label', {}, 'Nama wangsa', h('input', { name: 'wangsa', value: 'Segara', maxLength: 20, required: true, autocomplete: 'off' })),
       h('label', {}, 'Tokoh', h('select', { name: 'body' }, h('option', { value: 1 }, 'Perempuan'), h('option', { value: 0 }, 'Laki-laki'))),
       h('label', {}, 'Warna kain', h('select', { name: 'colour' }, colours.map((c, i) => h('option', { value: i }, c))))),
+    difficultyPicker(difficulty, (level) => { difficulty = level; purse.textContent = num(DIFFICULTY[level].money); }),
     h('h3', {}, 'Bakat ', points), h('ul', { class: 'rows' }, rows),
     h('button', { class: onContinue ? '' : 'primary' }, onContinue ? 'Mulai wangsa baru' : 'Mulai'));
     show(h('h1', {}, 'Wangsa Bandar'),
-      h('p', {}, 'Bandar Tirtawangi, pesisir utara Jawa, 1450. Anda mewarisi sepetak sawah dan ' + num(S.START_MONEY) + ' kepeng. Bangun nama keluarga Anda dari sana.'),
+      h('p', {}, 'Bandar Tirtawangi, pesisir utara Jawa, 1450. Anda mewarisi sepetak sawah dan ', purse, ' kepeng. Bangun nama keluarga Anda dari sana.'),
       onContinue && h('button', { class: 'primary', onclick: () => { close(); onContinue(); } }, 'Lanjutkan permainan'),
       app.installButton(),
       form, h('p', { class: 'muted' }, 'Kota dan tokohnya rekaan. Permainan tersimpan di peramban ini saja.'));
@@ -272,6 +287,7 @@ export function createUI(app) {
         h('button', { onclick: actions.exportFile }, 'Unduh berkas simpanan'),
         h('button', { onclick: actions.importFile }, 'Buka berkas simpanan'),
         h('button', { onclick: actions.restart }, 'Wangsa baru')),
+      difficultyPicker(app.state.difficulty, (level) => act('setDifficulty', { level })),
       app.installButton(),
       h('h3', {}, 'Cara bermain'),
       h('ul', { class: 'help' },
